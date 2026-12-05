@@ -6,6 +6,7 @@ A GPU-accelerated molecular docking, scoring, enhanced sampling, and induced-fit
 
 * **Architecture Deep-Dive:** [docs/TECHNICAL_DEEPDIVE.md](docs/TECHNICAL_DEEPDIVE.md)
 * **`tmol` Integration Guide:** [docs/TMOL_INTEGRATION.md](docs/TMOL_INTEGRATION.md)
+* **Macrocycle Permeability Handbook:** [docs/PERMEABILITY_MODEL.md](docs/PERMEABILITY_MODEL.md)
 
 ---
 
@@ -289,6 +290,21 @@ omm-dock dock -r test_examples/score/cavity.prm -i test_examples/score/ii.sd \
 omm-dock score -r test_examples/score/cavity.prm -i test_examples/score/xtal-lig.sd \
     -o repacked_scored.sdf --tmol-repack --tmol-rescore
 ```
+
+---
+
+## 🧪 Macrocycle Permeability Physics Model (Multi-Tier OpenMM + `tmol` + AIMNet2)
+
+Beyond docking and pocket repacking, `openmm_dock.permeability` provides a **6-tier physics-grounded passive permeability engine** combining RDKit `ETKDGv3` macrocycle conformer ensembles, OpenMM OBC2 dielectric-switching ($\epsilon = 78.5 \leftrightarrow 2.0$) relaxation, batched Rosetta `tmol` `beta2016` H-bonding/solvation, **AIMNet2 ($\omega$B97M-D3/def2-TZVPP)** 3D QM-ESP $\sigma$-profiles & `aim` latent embeddings, an anisotropic **3-zone IMM1/PPM implicit lipid bilayer slab**, and adaptive bRo5 `MacrocycleInverseKinematics` refinement.
+
+* **Full Architecture, Benchmarks & Python API:** [docs/PERMEABILITY_MODEL.md](docs/PERMEABILITY_MODEL.md)
+* **Visuals Generator:** [`scripts/generate_permeability_visuals.py`](scripts/generate_permeability_visuals.py)
+
+![Chameleonic Macrocycle Membrane Translocation (Azithromycin MC-0088)](docs/media/macrocycle_chameleonicity_permeability.gif)
+
+![Multi-Tier Macrocycle Permeability Pareto & Unseen-Cluster Validation Dashboard](docs/media/permeability_pareto_dashboard.png)
+
+* **Strict Unseen-Scaffold Validation (`Butina T >= 0.4`):** On 22 unseen test clusters (`N = 101`), pure 2D descriptors collapse (`ρ = 0.064, R² = -0.071`), whereas **Fast 3D Chameleonicity (`tier1`)** reaches **`ρ = 0.275, AUC = 0.632, EF20 = 1.50×`** (`bRo5 = 0.301, Neutral = 0.496`), **`tier2_flagship`** leads on `Charged pH 7.4` (`ρ = 0.417`, bootstrap `p = 0.045` vs Pure 2D) and transfers zero-shot to **157 unseen passive Caco-2 living-cell measurements** (**`ρ = 0.400, ROC-AUC = 0.734`**; `tier0` **`ρ = 0.428, ROC-AUC = 0.748`**), with **14 / 15** top test drivers coming from 3D/QM-ESP/IMM1-Slab physics.
 
 ---
 
