@@ -66,6 +66,16 @@ pip install -e .
 
 Dependencies: `openmm>=8.0`, `rdkit`, `numpy`, `scipy`, `pandas`, `pytest`.
 
+### Optional Rosetta `tmol` Integration (`beta2016` / `RosettaGenFF`)
+
+For GPU/Metal-accelerated Rosetta `beta2016` / `RosettaGenFF` scoring, batch pose rescoring (`--tmol-rescore`), Dunbrack pocket sidechain repacking (`--tmol-repack`), local Cartesian/kinematic minimization, `FastRelax`, and alternating OpenMM $\leftrightarrow$ `tmol` induced-fit refinement (Python $\ge 3.12$, PyTorch $\ge 2.11$):
+
+```bash
+pip install "openmm-dock[tmol]"
+```
+
+All `tmol` and `torch` imports are strictly lazy, so core `openmm-dock` stays lightweight when installed without the `[tmol]` extra. See [docs/TMOL_INTEGRATION.md](docs/TMOL_INTEGRATION.md) for architecture details, platform/GPU configuration, and Python/CLI examples.
+
 ---
 
 ## 🧪 Validated Use Cases from `rxdock-deepdive-examples`

@@ -16,6 +16,12 @@ dependencies = [
     "pandas",
 ]
 
+[project.optional-dependencies]
+tmol = [
+    "torch>=2.11",
+    "tmol[ligand]>=1.0.0",
+]
+
 [project.scripts]
 omm-dock = "openmm_dock.cli:main"
 

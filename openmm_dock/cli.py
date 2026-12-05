@@ -12,10 +12,124 @@ from rdkit import Chem
 
 from .core import SDFParser, Mol2Parser
 from .cavity import CavityDefinition
-from .engine import DockingEngine
+from .engine import DockingEngine, DockingResult
 from .tether import find_tethered_atoms_mcs
 from .protonation import protonate_ligand_ph
 from .clustering import cluster_docked_poses
+
+
+def _add_tmol_args(subparser: argparse.ArgumentParser) -> None:
+    """Register optional tmol rescoring and pocket-repacking flags on a subcommand."""
+    subparser.add_argument(
+        "--tmol-rescore",
+        action="store_true",
+        help="Batch-rescore poses with Rosetta beta2016/RosettaGenFF via optional tmol",
+    )
+    subparser.add_argument(
+        "--tmol-sort-by",
+        choices=["tmol_inter", "tmol_total", "consensus", "openmm"],
+        default="tmol_inter",
+        help="Ranking criterion when --tmol-rescore is enabled (default: tmol_inter)",
+    )
+    subparser.add_argument(
+        "--tmol-repack",
+        action="store_true",
+        help="Repack pocket receptor sidechains around poses using tmol Dunbrack packer",
+    )
+
+
+def _apply_tmol_postprocess(
+    results: List[DockingResult],
+    rec_path: Path,
+    engine: DockingEngine,
+    do_rescore: bool,
+    do_repack: bool,
+    sort_by: str,
+) -> List[DockingResult]:
+    """Optionally repack pocket sidechains and/or batch-rescore poses with lazy tmol imports."""
+    if not results or (not do_rescore and not do_repack):
+        return results
+
+    # Group check: batch-rescore in one PoseStack when all poses share ligand topology.
+    topo_keys = {
+        (r.mol.GetNumAtoms(), Chem.MolToSmiles(Chem.RemoveHs(r.mol)))
+        for r in results
+    }
+    if len(topo_keys) > 1:
+        processed = [
+            _apply_tmol_postprocess([r], rec_path, engine, do_rescore, do_repack, "openmm")[0]
+            for r in results
+        ]
+        if not do_rescore:
+            return processed
+        if sort_by == "openmm":
+            return sorted(processed, key=lambda r: r.score)
+        if sort_by == "tmol_total":
+            return sorted(processed, key=lambda r: r.scores.get("SCORE.TMOL.TOTAL", float("inf")))
+        if sort_by == "tmol_inter":
+            has_inter = all("SCORE.TMOL.INTER" in r.scores for r in processed)
+            key_name = "SCORE.TMOL.INTER" if has_inter else "SCORE.TMOL.TOTAL"
+            return sorted(processed, key=lambda r: r.scores.get(key_name, float("inf")))
+        # consensus rank fusion across distinct ligands
+        n = len(processed)
+        omm_scores = np.array([r.score for r in processed], dtype=np.float64)
+        has_inter = all("SCORE.TMOL.INTER" in r.scores for r in processed)
+        tmol_key = "SCORE.TMOL.INTER" if has_inter else "SCORE.TMOL.TOTAL"
+        tmol_scores = np.array([r.scores.get(tmol_key, float("inf")) for r in processed], dtype=np.float64)
+        omm_ranks = np.empty(n, dtype=np.float64)
+        omm_ranks[np.argsort(omm_scores, kind="mergesort")] = np.arange(n, dtype=np.float64)
+        tmol_ranks = np.empty(n, dtype=np.float64)
+        tmol_ranks[np.argsort(tmol_scores, kind="mergesort")] = np.arange(n, dtype=np.float64)
+        fused = 0.5 * omm_ranks + 0.5 * tmol_ranks
+        for idx, r in enumerate(processed):
+            r.scores["SCORE.TMOL.CONSENSUS_RANK"] = float(fused[idx])
+            r.mol.SetProp("SCORE.TMOL.CONSENSUS_RANK", f"{fused[idx]:.4f}")
+        order = np.argsort(fused, kind="mergesort")
+        return [processed[int(i)] for i in order]
+
+    rescorer = None
+    if do_rescore:
+        from .tmol_scoring import TmolBatchRescorer
+
+        rescorer = TmolBatchRescorer(receptor=rec_path, ligand_template=results[0].mol)
+
+    if do_repack:
+        from .tmol_bridge import build_complex_bridge
+        from .tmol_refine import TmolSideChainRepacker
+
+        bridge = (
+            rescorer.bridge
+            if (rescorer is not None and rescorer.bridge is not None)
+            else build_complex_bridge(rec_path, ligand=results[0].mol)
+        )
+        repacker = TmolSideChainRepacker(bridge)
+        top_lig_coords = np.asarray(
+            results[0].mol.GetConformer().GetPositions(), dtype=np.float64
+        )
+        repack_res = repacker.repack(
+            lig_coords=top_lig_coords,
+            rec_coords=engine.receptor.coordinates,
+        )
+        if rescorer is not None and rescorer.bridge is not None and repack_res.pose_stack is not None:
+            # Propagate both repacked heavy atoms and Rosetta-placed hydrogens into the rescorer.
+            rescorer.bridge.pose_stack.coords.copy_(repack_res.pose_stack.coords)
+        for r in results:
+            r.scores["SCORE.TMOL.REPACK_BEFORE"] = float(repack_res.score_before)
+            r.scores["SCORE.TMOL.REPACK_AFTER"] = float(repack_res.score_after)
+            r.mol.SetProp("SCORE.TMOL.REPACK_BEFORE", f"{repack_res.score_before:.4f}")
+            r.mol.SetProp("SCORE.TMOL.REPACK_AFTER", f"{repack_res.score_after:.4f}")
+            r.mol.SetProp("SCORE.TMOL.REPACKED_RESIDUES", str(len(repack_res.repacked_residues)))
+        print(
+            f"  [tmol] Repacked {len(repack_res.repacked_residues)} pocket residue(s): "
+            f"{repack_res.score_before:.3f} -> {repack_res.score_after:.3f} REU"
+        )
+
+    if do_rescore and rescorer is not None:
+        results = rescorer.rescore_results(
+            results,
+            sort_by=sort_by,
+        )
+    return results
 
 
 def parse_prm_receptor_and_cavity(prm_file: Path) -> Tuple[Path, CavityDefinition]:
@@ -40,6 +154,7 @@ def main():
     score_p.add_argument("-o", "--output", required=True, help="Output SDF file with scores")
     score_p.add_argument("--covalent-res", default=None, help="Target reactive amino acid residue for covalent docking (e.g. CYS145, CYS797, SER195)")
     score_p.add_argument("--protonate", action="store_true", help="Automatically perceive and set physiological pH 7.4 ionization states for ligands")
+    _add_tmol_args(score_p)
 
     # Command: minimize
     min_p = subparsers.add_parser("minimize", help="Locally minimize ligand poses in the receptor cavity")
@@ -50,6 +165,7 @@ def main():
     min_p.add_argument("--flex-radius", type=float, default=None, help="Radius (Å) around cavity center to treat receptor side chains as flexible")
     min_p.add_argument("--covalent-res", default=None, help="Target reactive amino acid residue for covalent docking (e.g. CYS145, CYS797, SER195)")
     min_p.add_argument("--protonate", action="store_true", help="Automatically perceive and set physiological pH 7.4 ionization states for ligands")
+    _add_tmol_args(min_p)
 
     # Command: dock
     dock_p = subparsers.add_parser("dock", help="Dock ligands using GPU Simulated Annealing MD")
@@ -62,6 +178,7 @@ def main():
     dock_p.add_argument("--flex-radius", type=float, default=None, help="Radius (Å) around cavity center to treat receptor side chains as flexible")
     dock_p.add_argument("--covalent-res", default=None, help="Target reactive amino acid residue for covalent docking (e.g. CYS145, CYS797, SER195)")
     dock_p.add_argument("--protonate", action="store_true", help="Automatically perceive and set physiological pH 7.4 ionization states for ligands")
+    _add_tmol_args(dock_p)
 
     # Command: tether
     teth_p = subparsers.add_parser("tether", help="Dock ligands with MCS template core restraints")
@@ -85,6 +202,7 @@ def main():
     mc_p.add_argument("--flex-radius", type=float, default=None, help="Radius (Å) around cavity center to treat receptor side chains as flexible")
     mc_p.add_argument("--covalent-res", default=None, help="Target reactive amino acid residue for covalent docking (e.g. CYS145, CYS797, SER195)")
     mc_p.add_argument("--protonate", action="store_true", help="Automatically perceive and set physiological pH 7.4 ionization states for ligands")
+    _add_tmol_args(mc_p)
 
     # Command: ga (Genetic Algorithm -- rDock's own default search engine)
     ga_p = subparsers.add_parser("ga", help="Refine ligand poses with a Genetic Algorithm local search around the input pose (rigid-body + torsional DOFs)")
@@ -100,6 +218,7 @@ def main():
     ga_p.add_argument("--flex-radius", type=float, default=None, help="Radius (Å) around cavity center to treat receptor side chains as flexible")
     ga_p.add_argument("--covalent-res", default=None, help="Target reactive amino acid residue for covalent docking (e.g. CYS145, CYS797, SER195)")
     ga_p.add_argument("--protonate", action="store_true", help="Automatically perceive and set physiological pH 7.4 ionization states for ligands")
+    _add_tmol_args(ga_p)
 
     # Command: stats
     stats_p = subparsers.add_parser("stats", help="Compute docking statistics (heavy-atom RMSD, valence bond & angle deviations) vs crystal reference")
@@ -209,14 +328,32 @@ def main():
 
     writer = Chem.SDWriter(str(out_path))
 
+    do_tmol_rescore = getattr(args, "tmol_rescore", False)
+    do_tmol_repack = getattr(args, "tmol_repack", False)
+    tmol_sort_by = getattr(args, "tmol_sort_by", "tmol_inter")
+
     if args.command == "score":
         engine = DockingEngine(receptor_path=rec_path, cavity=cavity, covalent_res=getattr(args, "covalent_res", None))
+        scored_results: List[DockingResult] = []
         for i, lig in enumerate(ligands):
             scores = engine.score(lig)
             for k, v in scores.items():
                 lig.SetProp(k, f"{v:.4f}")
-            writer.write(lig)
-            print(f"  Pose #{i+1}: Total Score = {scores['SCORE']:.3f} | Inter = {scores['SCORE.INTER']:.3f} | Cavity = {scores['SCORE.RESTR.CAVITY']:.3f}")
+            scored_results.append(DockingResult(mol=lig, score=scores["SCORE"], scores=scores, run_idx=i + 1))
+        scored_results = _apply_tmol_postprocess(
+            scored_results, rec_path, engine, do_tmol_rescore, do_tmol_repack, tmol_sort_by
+        )
+        for i, r in enumerate(scored_results):
+            writer.write(r.mol)
+            tmol_suffix = ""
+            if "SCORE.TMOL.INTER" in r.scores:
+                tmol_suffix = f" | TMOL.Inter = {r.scores['SCORE.TMOL.INTER']:.3f} | TMOL.Total = {r.scores['SCORE.TMOL.TOTAL']:.3f}"
+            elif "SCORE.TMOL.TOTAL" in r.scores:
+                tmol_suffix = f" | TMOL.Total = {r.scores['SCORE.TMOL.TOTAL']:.3f}"
+            print(
+                f"  Pose #{i+1}: Total Score = {r.scores['SCORE']:.3f} | "
+                f"Inter = {r.scores['SCORE.INTER']:.3f} | Cavity = {r.scores['SCORE.RESTR.CAVITY']:.3f}{tmol_suffix}"
+            )
 
     elif args.command == "minimize":
         engine = DockingEngine(
@@ -226,10 +363,18 @@ def main():
             flexible_radius=getattr(args, "flex_radius", None),
             covalent_res=getattr(args, "covalent_res", None),
         )
-        for i, lig in enumerate(ligands):
-            res = engine.minimize(lig)
+        min_results = [engine.minimize(lig) for lig in ligands]
+        min_results = _apply_tmol_postprocess(
+            min_results, rec_path, engine, do_tmol_rescore, do_tmol_repack, tmol_sort_by
+        )
+        for i, res in enumerate(min_results):
             writer.write(res.mol)
-            print(f"  Pose #{i+1} Minimized: Initial -> Final Score = {res.score:.3f}")
+            tmol_suffix = ""
+            if "SCORE.TMOL.INTER" in res.scores:
+                tmol_suffix = f" | TMOL.Inter = {res.scores['SCORE.TMOL.INTER']:.3f}"
+            elif "SCORE.TMOL.TOTAL" in res.scores:
+                tmol_suffix = f" | TMOL.Total = {res.scores['SCORE.TMOL.TOTAL']:.3f}"
+            print(f"  Pose #{i+1} Minimized: Initial -> Final Score = {res.score:.3f}{tmol_suffix}")
 
     elif args.command == "dock":
         pharma = getattr(args, "pharma", None)
@@ -244,10 +389,18 @@ def main():
         for lig_idx, lig in enumerate(ligands):
             print(f"[*] Docking ligand #{lig_idx+1} ({args.runs} runs)...")
             results = engine.dock_simulated_annealing(lig, n_runs=args.runs)
+            results = _apply_tmol_postprocess(
+                results, rec_path, engine, do_tmol_rescore, do_tmol_repack, tmol_sort_by
+            )
             for rank, r in enumerate(results):
                 r.mol.SetProp("DOCK_RANK", str(rank + 1))
                 writer.write(r.mol)
-                print(f"  Rank #{rank+1}: Score = {r.score:.3f} (VDW: {r.scores['SCORE.INTER.VDW']:.2f}, Polar: {r.scores['SCORE.INTER.POLAR']:.2f})")
+                tmol_suffix = ""
+                if "SCORE.TMOL.INTER" in r.scores:
+                    tmol_suffix = f", TMOL.Inter: {r.scores['SCORE.TMOL.INTER']:.2f}"
+                elif "SCORE.TMOL.TOTAL" in r.scores:
+                    tmol_suffix = f", TMOL.Total: {r.scores['SCORE.TMOL.TOTAL']:.2f}"
+                print(f"  Rank #{rank+1}: Score = {r.score:.3f} (VDW: {r.scores['SCORE.INTER.VDW']:.2f}, Polar: {r.scores['SCORE.INTER.POLAR']:.2f}{tmol_suffix})")
 
     elif args.command == "tether":
         ref_mols = SDFParser.load_molecules(args.reference)
@@ -283,8 +436,16 @@ def main():
         for lig_idx, lig in enumerate(ligands):
             print(f"[*] Monte Carlo Basin-Hopping docking on ligand #{lig_idx+1} ({args.steps} steps @ {args.temperature}K)...")
             res = engine.dock_monte_carlo(lig, n_steps=args.steps, temperature_k=args.temperature)
+            res = _apply_tmol_postprocess(
+                [res], rec_path, engine, do_tmol_rescore, do_tmol_repack, tmol_sort_by
+            )[0]
             writer.write(res.mol)
-            print(f"  Best Pose: Score = {res.score:.3f} (VDW: {res.scores['SCORE.INTER.VDW']:.2f}, Polar: {res.scores['SCORE.INTER.POLAR']:.2f})")
+            tmol_suffix = ""
+            if "SCORE.TMOL.INTER" in res.scores:
+                tmol_suffix = f", TMOL.Inter: {res.scores['SCORE.TMOL.INTER']:.2f}"
+            elif "SCORE.TMOL.TOTAL" in res.scores:
+                tmol_suffix = f", TMOL.Total: {res.scores['SCORE.TMOL.TOTAL']:.2f}"
+            print(f"  Best Pose: Score = {res.score:.3f} (VDW: {res.scores['SCORE.INTER.VDW']:.2f}, Polar: {res.scores['SCORE.INTER.POLAR']:.2f}{tmol_suffix})")
 
             if getattr(args, "trajectory", None) and res.trajectory:
                 traj_path = Path(args.trajectory)
@@ -316,10 +477,18 @@ def main():
                 mutation_rate=args.mutation_rate,
                 n_runs=args.runs,
             )
+            results = _apply_tmol_postprocess(
+                results, rec_path, engine, do_tmol_rescore, do_tmol_repack, tmol_sort_by
+            )
             for rank, r in enumerate(results):
                 r.mol.SetProp("DOCK_RANK", str(rank + 1))
                 writer.write(r.mol)
-                print(f"  Rank #{rank+1}: Score = {r.score:.3f} (VDW: {r.scores['SCORE.INTER.VDW']:.2f}, Polar: {r.scores['SCORE.INTER.POLAR']:.2f})")
+                tmol_suffix = ""
+                if "SCORE.TMOL.INTER" in r.scores:
+                    tmol_suffix = f", TMOL.Inter: {r.scores['SCORE.TMOL.INTER']:.2f}"
+                elif "SCORE.TMOL.TOTAL" in r.scores:
+                    tmol_suffix = f", TMOL.Total: {r.scores['SCORE.TMOL.TOTAL']:.2f}"
+                print(f"  Rank #{rank+1}: Score = {r.score:.3f} (VDW: {r.scores['SCORE.INTER.VDW']:.2f}, Polar: {r.scores['SCORE.INTER.POLAR']:.2f}{tmol_suffix})")
 
     writer.close()
     print(f"[✓] Results written to {out_path}")
