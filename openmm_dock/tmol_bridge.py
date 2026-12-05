@@ -126,14 +126,42 @@ def resolve_tmol_device(device: Optional[str] = None) -> "torch.device":
 # Pure chemistry normalization helpers (no optional deps required)
 # ---------------------------------------------------------------------------
 
-def normalize_residue_name(res_name: str) -> str:
-    """Normalize Amber/CHARMM protonation-variant residue names to canonical 3-letter codes.
+_RNA_RESNAME_RE = re.compile(r"^R?([ACGU])(?:[35]_?)?\d*$")
+_DNA_RESNAME_RE = re.compile(r"^D([ACGT])(?:[35]_?)?\d*$")
+_AA_NUMBERED_RE = re.compile(r"^([A-Z]{3})\d+$")
 
-    Examples: ``HID``/``HIE``/``HIP`` -> ``HIS``, ``CYX``/``CYM`` -> ``CYS``,
-    ``ASH`` -> ``ASP``, ``GLH`` -> ``GLU``, ``LYN`` -> ``LYS``.
+
+def normalize_residue_name(res_name: str) -> str:
+    """Normalize Amber/CHARMM/rDock polymer residue names to canonical PDB/Rosetta codes.
+
+    Handles:
+    - Amber/CHARMM protein protonation variants: ``HID``/``HIE``/``HIP``/``HSD`` -> ``HIS``,
+      ``CYX``/``CYM`` -> ``CYS``, ``ASH`` -> ``ASP``, ``GLH`` -> ``GLU``, ``LYN`` -> ``LYS``.
+    - Numbered Mol2 amino-acid labels: ``ARG123`` -> ``ARG``, ``HID42`` -> ``HIS``.
+    - rDock/Amber RNA nucleotide labels: ``G5_4``, ``G5_``, ``G10``, ``C3_26``, ``A6``,
+      ``U8``, ``RG5`` -> ``G``/``C``/``A``/``U``.
+    - Amber/rDock DNA nucleotide labels: ``DA5``, ``DG3``, ``DT10`` -> ``DA``/``DG``/``DT``.
     """
     cleaned = res_name.strip().upper()
-    return _RESNAME_NORMALIZATION.get(cleaned, cleaned)
+    if not cleaned:
+        return "UNK"
+    if cleaned in _RESNAME_NORMALIZATION:
+        return _RESNAME_NORMALIZATION[cleaned]
+
+    m_aa = _AA_NUMBERED_RE.match(cleaned)
+    if m_aa:
+        base = m_aa.group(1)
+        return _RESNAME_NORMALIZATION.get(base, base)
+
+    m_rna = _RNA_RESNAME_RE.match(cleaned)
+    if m_rna:
+        return m_rna.group(1)
+
+    m_dna = _DNA_RESNAME_RE.match(cleaned)
+    if m_dna:
+        return f"D{m_dna.group(1)}"
+
+    return cleaned
 
 
 def infer_element_from_sybyl(sybyl_type: str, fallback_name: str = "") -> str:
@@ -249,7 +277,7 @@ def _molecular_system_to_atom_array(
 
     for idx, a in enumerate(mol_sys.atoms):
         ch = (a.chain or "A").strip() or "A"
-        rname = normalize_residue_name(a.residue_name[:3] if a.residue_name else "UNK")
+        rname = normalize_residue_name(a.residue_name if a.residue_name else "UNK")
         aname = a.name.strip()
         el = infer_element_from_sybyl(a.sybyl_type, aname)
         chains.append(ch)

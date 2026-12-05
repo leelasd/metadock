@@ -96,6 +96,18 @@ def test_cli_accepts_tmol_flags_on_docking_subcommands(
         ("  hid ", "HIS"),
         ("ala", "ALA"),
         ("TRP", "TRP"),
+        ("ARG123", "ARG"),
+        ("HID42", "HIS"),
+        ("G5_4", "G"),
+        ("G5_", "G"),
+        ("G10", "G"),
+        ("C3_26", "C"),
+        ("C3_", "C"),
+        ("A6", "A"),
+        ("U8", "U"),
+        ("RG5", "G"),
+        ("DA5", "DA"),
+        ("DT10", "DT"),
     ],
 )
 def test_normalize_residue_name(raw: str, expected: str):
@@ -464,4 +476,34 @@ def test_cli_score_with_tmol_rescore_end_to_end(tmp_path: Path, monkeypatch: pyt
     assert out_mol.HasProp("SCORE.TMOL.INTER")
     assert np.isfinite(float(out_mol.GetProp("SCORE.TMOL.TOTAL")))
     assert float(out_mol.GetProp("SCORE.TMOL.INTER")) < -10.0
+
+
+def test_rna_1nem_receptor_bridge_and_rescorer_fallback():
+    pytest.importorskip("tmol")
+    from openmm_dock.core import SDFParser
+    from openmm_dock.tmol_bridge import build_complex_bridge
+    from openmm_dock.tmol_scoring import TmolBatchRescorer, TmolScore
+
+    rna_mol2 = EXAMPLES_DIR / "rna_docking_example" / "1nem" / "1nem_rdock.mol2"
+    lig_sd = EXAMPLES_DIR / "rna_docking_example" / "1nem" / "1nem_lig.sd"
+
+    # Normalized rDock RNA residue names (G5_4, G10, C3_26, ...) build natively in tmol
+    bridge = build_complex_bridge(rna_mol2, ligand=None)
+    assert bridge.pose_stack.max_n_blocks == 23
+    scorer = TmolScore(bridge, mode="complex", subtract_reference=False)
+    bd = scorer.breakdown()
+    assert np.isfinite(bd["SCORE.TMOL.TOTAL"])
+    assert "SCORE.TMOL.NA_TORSION" in bd
+    assert "SCORE.TMOL.NA_TORSION_WELL" in bd
+
+    # Hexacationic Neomycin B fails OpenBabel MMFF94 charge perception -> graceful receptor-only fallback
+    mol = SDFParser.load_molecules(lig_sd)[0]
+    rescorer = TmolBatchRescorer(rna_mol2, ligand_template=mol, fallback_receptor_only=True)
+    assert rescorer.receptor_only_fallback
+    ranked = rescorer.rescore_results(
+        [DockingResult(mol=mol, score=-1900.0, scores={"SCORE": -1900.0}, run_idx=0)]
+    )
+    assert "SCORE.TMOL.TOTAL" in ranked[0].scores
+    assert np.isfinite(ranked[0].scores["SCORE.TMOL.TOTAL"])
+
 
