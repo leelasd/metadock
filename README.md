@@ -9,9 +9,9 @@ A GPU-accelerated molecular docking, scoring, enhanced sampling, and induced-fit
 
 ---
 
-## 🎬 Visual Showcase (Animated Movies)
+## 🎬 Visual Showcase (12 Animated Real-Physics Movies)
 
-All animations below are generated directly from live OpenMM + `tmol` runs via [`scripts/generate_readme_movies.py`](scripts/generate_readme_movies.py).
+All **12 inline animated movies** (3 headline movies below + **9 modality-specific movies embedded across Levels 1–4**) are generated directly from live OpenMM + `tmol` runs via 5 reproducible scripts in `scripts/`: [`generate_readme_movies.py`](scripts/generate_readme_movies.py), [`generate_classical_movies.py`](scripts/generate_classical_movies.py), [`generate_kinematics_rna_movies.py`](scripts/generate_kinematics_rna_movies.py), [`generate_metadynamics_movies.py`](scripts/generate_metadynamics_movies.py), and [`generate_extra_movies.py`](scripts/generate_extra_movies.py).
 
 ### 1. Induced-Fit Macrocycle Docking: OpenMM ↔ `tmol` Pocket Repacking (`6Z6A + Q9E`)
 KEAP1 bound to the 64-atom macrocycle Q9E cycling through **Initial Crystal → `tmol` Dunbrack Pocket Repack → OpenMM Ligand Minimization → Cycle 2 Repack → `tmol` Cartesian Minimization**. Pocket sidechains (`ARG380` 3.09 Å, `GLN530` 2.85 Å, `TYR334` 2.68 Å) swing cleanly out of steric clashes while frozen non-pocket atoms drift `< 1e-5 Å`, lowering Rosetta `beta2016` total energy from **`+19.9 → -116.2 REU`** (`R↔L` interface **`-15.9 → -25.4 REU`**) and OpenMM score from **`-225.4 → -241.1 kcal/mol`**.
@@ -141,6 +141,21 @@ Every directory in `test_examples/` is organized below as a 5-level progressive 
 | [`test_examples/tethered/`](test_examples/tethered/) | Tethered Dimer | **MCS Template-Core Tethered Docking:** `omm-dock tether -r test_examples/tethered/cavity.prm -ref test_examples/tethered/xtal-lig.sd -i test_examples/tethered/query_ligands.sdf -o tethered_dock.sdf -n 5` |
 | [`test_examples/rna_docking_example/`](test_examples/rna_docking_example/) | `1NEM` (RNA Aptamer + Neomycin) | **Nucleic-Acid Aptamer Docking:** `omm-dock dock -r test_examples/rna_docking_example/1nem/1nem_rdock.prm -i test_examples/rna_docking_example/1nem/1nem_lig.sd -o rna_dock.sdf -n 5` |
 
+#### 🎥 Explicit Bridging Waters + `tmol` Rescoring (`1UYM` Hsp90)
+*What you're seeing / Physics takeaway:* 12 active crystallographic water molecules (`solvent.py`) mediate a growing H-bond network (**`22 → 27`** H-bonds) as the ligand relaxes from **`3.25 Å → 0.25 Å`** RMSD onto the crystal pose (`OpenMM SCORE.INTER → -350.4 kcal/mol`, batched `tmol SCORE.TMOL.INTER → -24.8 REU`).
+
+![Explicit-Water Docking on Hsp90 (1UYM)](docs/media/classical_docking_1g9v_1uym.gif)
+
+#### 🎥 3D Pharmacophore Restraints (`1G9V`)
+*What you're seeing / Physics takeaway:* The ligand starts outside all 4 pharmacophore tolerance spheres (**`0/4`** satisfied, `RMSD = 2.98 Å`, `SCORE.RESTR.PHARMA = 32.96 kcal/mol`); OpenMM Langevin annealing + L-BFGS pulls each pharmacophore feature into its sphere (red/amber → emerald green, **`4/4`** satisfied, `SCORE.RESTR.PHARMA = 0.00 kcal/mol`, `SCORE.INTER = -338.7 kcal/mol`, **`RMSD = 0.96 Å`**).
+
+![3D Pharmacophore-Constrained Docking (1G9V)](docs/media/pharmacophore_tethered_docking.gif)
+
+#### 🎥 RNA Aptamer Electrostatic Major-Groove Docking (`1NEM` + Neomycin B `+6`)
+*What you're seeing / Physics takeaway:* Hexacationic Neomycin B docks from `7.17 Å` out of the 23-nt RNA hairpin major groove to **`0.25 Å`** crystal RMSD driven by strong electrostatic complementarity (`SCORE.INTER: -1594.9 → -2389.0 kcal/mol`, `POLAR = -2166.3 kcal/mol`), paired with `tmol`'s native RNA `beta2016` breakdown (**`97.61 REU`**, including `na_torsion = +117.2`, `na_torsion_well = +128.1`, `fa_ljatr = -290.0`).
+
+![RNA Aptamer Docking on 1NEM + Neomycin B](docs/media/rna_docking_1nem.gif)
+
 ---
 
 ### Level 2 — Internal-Coordinate Kinematics, Macrocycles & Pocket Flexibility
@@ -154,6 +169,16 @@ Every directory in `test_examples/` is organized below as a 5-level progressive 
 | [`test_examples/receptor_sidechain_kinematics/`](test_examples/receptor_sidechain_kinematics/) | `6DI9` (BTK Pocket) | **Pocket Sidechain $\chi_1\text{--}\chi_4$ Forward Kinematics:** `python test_examples/receptor_sidechain_kinematics/run_sidechain_kinematics_demo.py` |
 | [`test_examples/macrocycle_6z6a/`](test_examples/macrocycle_6z6a/) | `6Z6A` (KEAP1 + Q9E) | **Macrocycle Inverse Kinematics, Two-Tier & Unified PSO:** `python test_examples/macrocycle_6z6a/run_6z6a_ik_demo.py` & `run_unified_pso_demo.py` |
 | [`test_examples/macrocycle_cv_benchmark/`](test_examples/macrocycle_cv_benchmark/) | `6Z6A` (Q9E Macrocycle) | **Macrocycle Collective-Variable & PMI Shape Benchmark:** `python test_examples/macrocycle_cv_benchmark/run_cv_benchmark.py` |
+
+#### 🎥 Macrocycle Inverse Kinematics + Receptor $\chi_1\text{--}\chi_4$ FK (`6Z6A + Q9E`)
+*What you're seeing / Physics takeaway:* `TwoTierMacrocycleEngine` (12-membered ring, 10 ring IK joints + 9 exocyclic FK joints) coupled with `ReceptorSideChainKinematics` (7 active-site residues / 14 $\chi$ hinges) breathes and flexes continuously while damped-least-squares loop closure keeps the `1.502 Å` closure bond sealed to **`max |Δ| = 0.000076 Å`** (zero ring breaking), scored live by OpenMM (`-225.8` to `-39.8 kcal/mol`) and domain-split `tmol` `TmolScore(mode="receptor")` (`0.0` to `+405.6 REU`).
+
+![Macrocycle Inverse Kinematics & Receptor Sidechain FK (6Z6A + Q9E)](docs/media/kinematics_macrocycle_ik_6z6a.gif)
+
+#### 🎥 Macrocycle Conformational Sampling & Live PMI Shape Triangle (`6Z6A` Q9E)
+*What you're seeing / Physics takeaway:* **54 diverse ring-closed macrocycle conformers** (`max IK gap = 0.00008 Å`) traverse the normalized Principal Moments of Inertia triangle (`NPR1 ∈ [0.25, 0.68]`, `NPR2 ∈ [0.61, 0.96]`, `Rg ∈ [4.13, 5.32] Å`, strain `[-9.5, +49.1] kcal/mol`) from Rod toward Disc/Globular space, highlighting the bioactive crystal conformation (`NPR1 = 0.44`, `NPR2 = 0.88`, `Rg = 4.40 Å`).
+
+![Macrocycle Conformational Sampling & PMI Shape Triangle (Q9E)](docs/media/macrocycle_cv_pmi_6z6a.gif)
 
 ![Macrocycle Collective Variable Benchmark (Q9E)](test_examples/macrocycle_cv_benchmark/cv_benchmark_comparison.png)
 
@@ -179,6 +204,16 @@ Every directory in `test_examples/` is organized below as a 5-level progressive 
 | [`test_examples/blind_global_docking_6z6a/`](test_examples/blind_global_docking_6z6a/) | `6Z6A` (KEAP1 + Q9E) | **Blind Global Docking (unaligned start outside pocket):** `python test_examples/blind_global_docking_6z6a/run_blind_global_docking_demo.py` |
 | [`test_examples/bridged_two_stage_docking_6z6a/`](test_examples/bridged_two_stage_docking_6z6a/) | `6Z6A` (KEAP1 + Q9E) | **Bridged Two-Stage Docking (Stage 1 Ingress → Stage 2 Induced Fit):** `python test_examples/bridged_two_stage_docking_6z6a/run_bridged_two_stage_demo.py` |
 | [`test_examples/bridged_two_stage_docking_6di9/`](test_examples/bridged_two_stage_docking_6di9/) | `6DI9` (BTK + 41 Å GJJ) | **Bridged Two-Stage Docking on Elongated BTK Inhibitor:** `python test_examples/bridged_two_stage_docking_6di9/run_bridged_6di9_demo.py` |
+
+#### 🎥 Multi-Walker Swarm Metadynamics: Live 2D Free-Energy Surface Reconstruction (`6Z6A + Q9E`)
+*What you're seeing / Physics takeaway:* `SwarmMetadynamicsEngine` deploys **15 coupled walkers** across 36 DOFs (4 ring IK + 9 exo FK + 17 pocket $\chi$ joints) for 24 iterations, depositing **180 Well-Tempered Gaussian hills** ($\gamma = 5.0$) that visibly carve the 2D Free-Energy Surface $F(\text{RMSD}, d_{\text{ARG415-O28}})$ down to **`-20.6 kcal/mol`** around the `~1.0 Å` native basin while walkers escape visited traps.
+
+![Multi-Walker Swarm Metadynamics Live 2D FES (6Z6A + Q9E)](docs/media/metadynamics_fes_6z6a.gif)
+
+#### 🎥 Automated Bridged Two-Stage Blind Docking: Bulk Solvent → `5.0 Å` Ingress Gate → Induced-Fit (`6Z6A + Q9E`)
+*What you're seeing / Physics takeaway:* `BridgedTwoStageDockingEngine` launches inverted Q9E in bulk solvent (**`COM = 18.6 Å`** from pocket center), flies across KEAP1's $\beta$-propeller cleft through the automated **`5.0 Å` Ingress Gate (`PASSED` at `4.7 Å`)** with dynamic full-protein → pocket camera zoom, then unlocks 14 pocket sidechains (31 $\chi$ joints) + `tmol` repack/Cart-Min (`+375.7 → -100.8 REU`) + OpenMM polish to reach **`COM = 2.4 Å`** and **`-250.9 kcal/mol`**.
+
+![Bridged Two-Stage Blind-to-Induced-Fit Docking (6Z6A + Q9E)](docs/media/bridged_blind_docking_6z6a.gif)
 
 ![2D Collaborative Metadynamics Free-Energy Surface (6Z6A)](test_examples/collaborative_metadynamics_6z6a/collaborative_2d_fes_contour.png)
 
@@ -215,6 +250,18 @@ Every directory in `test_examples/` is organized below as a 5-level progressive 
 | [`test_examples/pluggable_optimization_demo/`](test_examples/pluggable_optimization_demo/) | `6Z6A` (KEAP1 + Q9E) | **Pluggable `CompositeScoringFunction` + GP Bayesian / Gradient Optimizers:** `python test_examples/pluggable_optimization_demo/run_pluggable_optimization_demo.py` |
 | [`test_examples/scoring_optimizer/`](test_examples/scoring_optimizer/) | Multi-target CLI | **Scoring-Function Weight Optimization Package:** `python -m test_examples.scoring_optimizer.cli --help` |
 
+#### 🎥 Covalent Warhead Docking (`6DI9` BTK Cys481 + `GJJ`)
+*What you're seeing / Physics takeaway:* Automated acrylamide warhead perception (`covalent.py`, electrophile atom `19`, target $r_0 = 1.82\text{ \AA}$) smoothly guides the reactive carbon from **`5.61 Å → 1.87 Å`** into the emerald `1.82 ± 0.2 Å` covalent reaction zone of `Cys481 SG` while non-bonded `SCORE.INTER` improves from **`-127.5 → -160.2 kcal/mol`**.
+
+![Covalent Warhead Docking on BTK Cys481 (6DI9 + GJJ)](docs/media/covalent_docking_6di9.gif)
+
+#### 🎥 Pluggable Hybrid `OpenMM + tmol` Scoring with GP `BayesianKinematicOptimizer` (`6Z6A + Q9E`)
+*What you're seeing / Physics takeaway:* **28 real Matérn-5/2 Expected Improvement evaluations** over coupled pocket-depth + `ARG415 χ₄` DOFs collapse the Gaussian Process uncertainty band $\mu(x) \pm 2\sigma(x)$ from `EXPLORE` to `EXPLOIT`, driving the domain-split `CompositeScoringFunction([OpenMMPhysicalScore, TmolScore(mode="receptor")])` from **`-18.53 → -125.34`** at $x^* = -0.26\text{ \AA}$ (`OpenMM = -150.1 kcal/mol` + `tmol ΔE_rec = +24.7 REU`).
+
+![Pluggable Hybrid OpenMM + tmol GP Bayesian Optimization (6Z6A)](docs/media/pluggable_bayesian_opt_6z6a.gif)
+
+*(See also the headline movies at the top of this README for **KIT V654A `9Z1L` + `tmol` Consensus Rescoring** and **Barnase–Barstar `1BRS` Protein–Protein GSO Docking**.)*
+
 ![KIT V654A (9Z1L) Blind Docking Convergence](test_examples/9z1l/blind_docking_convergence.png)
 
 ---
@@ -227,7 +274,11 @@ Every directory in `test_examples/` is organized below as a 5-level progressive 
 | :--- | :--- | :--- |
 | [`test_examples/tmol_integration_demo/`](test_examples/tmol_integration_demo/) | `6Z6A`, `1BRS`, `1G9V` | **End-to-End `tmol` Visual Demo + PyMOL Pocket Inspection:** `python test_examples/tmol_integration_demo/run_tmol_demo.py` |
 | [`scripts/run_tmol_all_examples_benchmark.py`](scripts/run_tmol_all_examples_benchmark.py) | All 10 Systems (23 Dirs) | **Cross-Example `tmol` Benchmark Suite:** `python scripts/run_tmol_all_examples_benchmark.py` |
-| [`scripts/generate_readme_movies.py`](scripts/generate_readme_movies.py) | `6Z6A`, `1BRS`, `9Z1L` | **Reproducible Animated GIF Generator:** `python scripts/generate_readme_movies.py` |
+| [`scripts/generate_readme_movies.py`](scripts/generate_readme_movies.py) | `6Z6A`, `1BRS`, `9Z1L` | **Headline Animated GIF Generator (3 movies):** `python scripts/generate_readme_movies.py` |
+| [`scripts/generate_classical_movies.py`](scripts/generate_classical_movies.py) | `1UYM`, `6DI9` | **Solvent & Covalent Animated GIF Generator (2 movies):** `python scripts/generate_classical_movies.py` |
+| [`scripts/generate_kinematics_rna_movies.py`](scripts/generate_kinematics_rna_movies.py) | `6Z6A`, `1NEM` | **Macrocycle IK & RNA Aptamer GIF Generator (2 movies):** `python scripts/generate_kinematics_rna_movies.py` |
+| [`scripts/generate_metadynamics_movies.py`](scripts/generate_metadynamics_movies.py) | `6Z6A` | **Swarm MetaD FES & Bridged Blind GIF Generator (2 movies):** `python scripts/generate_metadynamics_movies.py` |
+| [`scripts/generate_extra_movies.py`](scripts/generate_extra_movies.py) | `1G9V`, `6Z6A` | **Pharmacophore, PMI Triangle & GP BO GIF Generator (3 movies):** `python scripts/generate_extra_movies.py` |
 
 ```bash
 # CLI: Dock with OpenMM, then batch-rescore & consensus-rank with tmol beta2016
