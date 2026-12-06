@@ -26,7 +26,7 @@ Trained and evaluated on a curated macrocycle permeability dataset derived from 
 
 ---
 
-## 2. Six-Tier Speed-vs-Accuracy Architecture
+## 2. Seven-Tier Speed-vs-Accuracy Architecture
 
 | Tier | Module(s) | 8-Core Latency | Physics & Representation |
 | :--- | :--- | :---: | :--- |
@@ -35,7 +35,8 @@ Trained and evaluated on a curated macrocycle permeability dataset derived from 
 | **`tier1`** | `conformers.py`, `descriptors_3d.py` | **~0.3 s/mol** | `ETKDGv3(useMacrocycleTorsions=True)` + MMFF94s dielectric switch ($\epsilon=2.0$ vs $78.5$) + Bondi FreeSASA 3D-PSA, directional IMHB ($\ge 4$ bonds), HBD shielding, PMI/Rg/pucker, Boltzmann chameleonic shifts |
 | **`tier2_pure_physics`** | `openmm_solvent.py`, `tmol_features.py`, `qm_gnn_features.py`, `membrane_slab.py` | **~1.3 s/mol** | **Zero FPs / Zero Aux / Zero ChemBERTa**: OpenMM CPU OBC2 50-step solvent relaxation ($\epsilon=78.5$ vs $2.0$) + batched `tmol` `beta2016` (exact bond-graph H-mapping) + AIMNet2 ($\omega$B97M-D3/def2-TZVPP) 3D QM-ESP Politzer GIPF, 7-bin COSMO-RS $\sigma$-profile, 3D QM deprotonation, and 256-d `aim` latent kernels + 3-zone IMM1/PPM membrane slab $z$-profile |
 | **`tier2_flagship`** | Full multi-modal stack | **~1.5 s/mol** | `Top100_LGBM_Phys` + `Monotone_XGB_Phys` + `QuadBlend` + `Aux3D_QM_LGBM` + `Uniform/Surface QM MultiKernel` + `Tier2_Full_PLS4` + `ChemBERTa_CLS_Aux_Ridge` |
-| **`tier3_deep_ik`** | `deep_sampling.py` | **~1.8–2.0 s/mol** | Adaptive bRo5 (`MW > 500`) `MacrocycleInverseKinematics` + `TorsionIslandDecomposer` in-place conformer refinement (`0 s` extra on Ro5) |
+| **`tier2_3d_flagship`** *(NEW — Strictly 3D)* | `imm1_gb_physics.py`, `geo_gnn_3d.py` | **~0.4–0.6 s/mol** | **Zero 2D / Zero FPs / Zero `tmol`**: Spatially Heterogeneous Multi-Conformer **IMM1-GB PMF $G_{\text{PMF}}(z)$** + Asymmetric Polar-Tightened **HCT** ($kT_{\text{eff}} = 4.0$) + Exposed HBD-H Bottleneck + Factorized-`bmm` SWA **`PhysRes_3D_GeoGNN_v2_SWA`** (automatic calibrated zero-fit IMM1-GB PMF fallback if no `.pt` weights are supplied) |
+| **`tier3_deep_ik`** | `deep_sampling.py`, `enhanced_sampling.py` | **~1.8–2.0 s/mol** | Adaptive bRo5 (`MW > 500`) `MacrocycleInverseKinematics` + optional OpenMM **Torsion-Tempered Polar-Burial Metadynamics (`TT-WTMetaD`)** (`enhanced_sampling.py`) |
 
 ---
 
@@ -60,6 +61,30 @@ Trained and evaluated on a curated macrocycle permeability dataset derived from 
 
 ---
 
+## 3B. Strictly-3D Large-Scale Benchmark (`N = 3,444`, Strict `T < 0.50` Pruned CV)
+
+Full derivations, 300-DPI figures, interactive Plotly dashboards, and a WebGL 3D conformer/bilayer viewer are published in:
+- **Complete Research Manuscript (Markdown):** [`docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.md`](3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.md)
+- **Interactive 8-Figure Plotly Manuscript (HTML):** [`docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.html`](3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.html)
+- **Printable Manuscript Report (PDF):** [`docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.pdf`](3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.pdf)
+- **Interactive 3D Conformer & Bilayer Slab Viewer (HTML):** [`docs/3D_CONFORMER_BILAYER_VIEWER.html`](3D_CONFORMER_BILAYER_VIEWER.html)
+
+Evaluated across `N = 3,444` unique neutral PAMPA macrocycles (`3,220` Rzepiela + `224` External Non-Rzepiela) with `Tanimoto < 0.50` training pruning per fold, `2,000` paired ring-scaffold-block bootstraps, and `89` conformational cliff pairs (**zero 2D descriptors/FPs/ChemBERTa**):
+
+| Paradigm | Strictly-3D Method | All $\rho$ [95% CI] | Mean Fold | Non-Rz (224) | Partial $\rho$ (vs 2D) | RMSE | 89 Cliffs | Paired $\Delta\rho$ vs `HCT_mbondi` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| *Reference* | Isotropic `HCT_mbondi` ($T=300\text{ K}$) | 0.568 [0.453, 0.616] | 0.461 | 0.435 | 0.258 | — | 84.3% | baseline |
+| *Reference* | `strict_qmgnn` (3D+QM GNN) | 0.562 [0.440, 0.628] | 0.478 | 0.247 | 0.328 | 0.716 | 43.8% | −0.006 (p=0.52) |
+| **3D Physics Only** | `HCT_asym1_kT40` (zero-fit) | 0.599 [0.464, 0.652] | 0.497 | 0.465 | 0.312 | — | **91.0%** | +0.031 (p=0.97) |
+| **3D Physics Only** | `IMM1-GB PMF G(z)` (1 Eq., zero-fit) | **0.612** [0.473, 0.662] | 0.513 | 0.471 | 0.359 | — | 74.2% | **+0.044 (p=0.98)** |
+| **3D Physics Only** | `IMM1-GB + HCT + HBD` (zero-fit) | **0.614** [0.484, 0.663] | 0.503 | **0.492** | 0.348 | — | 68.5% | **+0.046 (p=0.99)** |
+| **Pure 3D-ML Only** | `Pure3D_ML_Rank` (zero physics anchor) | 0.592 [0.472, 0.646] | 0.511 | **0.535** | 0.355 | — | 58.4% | +0.024 (p=0.86) |
+| **3D Phys + 3D-ML** | **`tier2_3d_flagship` (`PhysRes_3D_GeoGNN_v2_SWA`)** | **0.605** [0.485, 0.657] | **0.521** | **0.462** | **0.350** | **0.684** | **74.2%** | **+0.037 (p=0.97)** |
+| **3D Phys + 3D-ML** | `3D_Combo_Cal_RMSE` | 0.613 [0.489, 0.664] | 0.531 | 0.457 | 0.360 | **0.666** | 53.9% | **+0.045 (p=0.98)** |
+| **3D Phys + 3D-ML** | **`3D_Combo_Rank_All`** | **0.620** [0.485, 0.672] | **0.532** | 0.468 | **0.364** | — | 73.0% | **+0.052 (p=0.99)** |
+
+---
+
 ## 4. Cascading Deployment & Python API (`openmm_dock.permeability`)
 
 For virtual screening of macrocycle libraries, deploy the **4-stage progressive cascade**:
@@ -72,7 +97,21 @@ For virtual screening of macrocycle libraries, deploy the **4-stage progressive 
 ```python
 from openmm_dock.permeability import MacrocyclePermeabilityPredictor, cascade_screen
 
-# 1. Single-tier prediction with physics breakdown & med-chem design guidance
+# 1. Strictly-3D Flagship (IMM1-GB PMF + PhysRes_3D_GeoGNN_v2_SWA; zero-fit fallback if no .pt)
+predictor_3d = MacrocyclePermeabilityPredictor(
+    tier="tier2_3d_flagship",
+    model_dir="path/to/permeability_models",  # loads tier2_3d_flagship.pt if present, else zero-fit IMM1-GB PMF
+)
+preds_3d = predictor_3d.predict(
+    ["CC(C)C[C@@H]1NC(=O)[C@@H](C)NC(=O)[C@H](Cc2ccccc2)NCCCCCCN(C)C1=O"],
+    n_workers=4,
+    cache_dir="cache/perm_confs",
+)
+print(preds_3d[0].predicted_log_peff, preds_3d[0].permeability_class)
+print(preds_3d[0].key_physics["imm1gb_pmf_barrier_kcal"], preds_3d[0].key_physics["hbd_max_q2_invB"])
+print(preds_3d[0].design_guidance)
+
+# 2. Multi-modal flagship prediction with physics breakdown & med-chem design guidance
 predictor = MacrocyclePermeabilityPredictor.load(
     model_dir="path/to/permeability_models",
     tier="tier2_flagship",
@@ -86,7 +125,7 @@ print(preds[0].predicted_log_peff, preds[0].permeability_class)
 print(preds[0].key_physics)
 print(preds[0].design_guidance)
 
-# 2. Multi-tier virtual screening funnel (Tier 0 -> Tier 1 -> Tier 2 -> Tier 3 bRo5 IK)
+# 3. Multi-tier virtual screening funnel (Tier 0 -> Tier 1 -> Tier 2 -> Tier 3 bRo5 IK)
 funnel = cascade_screen(
     smiles_list=candidate_smiles,
     model_dir="path/to/permeability_models",
@@ -107,6 +146,13 @@ OMP_NUM_THREADS=1 .venv/bin/python scripts/train_and_evaluate_permeability_model
 
 # Regenerate docs/media/permeability_pareto_dashboard.png and macrocycle_chameleonicity_permeability.gif
 OMP_NUM_THREADS=1 .venv/bin/python scripts/generate_permeability_visuals.py
+
+# Train and export tier2_3d_flagship.pt (PhysRes_3D_GeoGNN_v2_SWA + IMM1-GB PMF)
+OMP_NUM_THREADS=1 .venv/bin/python scripts/train_tier2_3d_flagship.py --csv data/pampa_clean.csv --out models/tier2_3d_flagship.pt
+
+# Regenerate the 3D permeability manuscript (5 static 300-DPI PNGs + interactive Plotly HTML + 3D viewer)
+OMP_NUM_THREADS=1 .venv/bin/python scripts/generate_3d_permeability_manuscript.py
+OMP_NUM_THREADS=1 .venv/bin/python scripts/generate_3d_conformer_viewer.py
 
 # Run permeability unit + integration test suite
 OMP_NUM_THREADS=1 .venv/bin/pytest -v tests/test_permeability.py

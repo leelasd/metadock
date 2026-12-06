@@ -25,6 +25,9 @@ _LAZY_SUBMODULES = {
     "deep_sampling",
     "qm_gnn_features",
     "membrane_slab",
+    "imm1_gb_physics",
+    "geo_gnn_3d",
+    "enhanced_sampling",
     "modeling",
     "predictor",
 }
@@ -56,6 +59,16 @@ _LAZY_ATTRS: Dict[str, Tuple[str, str]] = {
     "MembraneSlabResult": (".membrane_slab", "MembraneSlabResult"),
     "extract_membrane_slab_features": (".membrane_slab", "extract_membrane_slab_features"),
     "extract_membrane_slab_feature_dict": (".membrane_slab", "extract_membrane_slab_feature_dict"),
+    # Tier 2/3 Spatially Heterogeneous IMM1-GB PMF, PhysRes-3D-GeoGNN & Enhanced Metadynamics
+    "IMM1GBPhysicsResult": (".imm1_gb_physics", "IMM1GBPhysicsResult"),
+    "compute_hct_born_radii": (".imm1_gb_physics", "compute_hct_born_radii"),
+    "compute_imm1_gb_pmf_ensemble": (".imm1_gb_physics", "compute_imm1_gb_pmf_ensemble"),
+    "build_conformer_3d_graph_features": (".geo_gnn_3d", "build_conformer_3d_graph_features"),
+    "zero_fit_imm1_gb_log_peff": (".geo_gnn_3d", "zero_fit_imm1_gb_log_peff"),
+    "PhysRes3DGeoGNNBundle": (".geo_gnn_3d", "PhysRes3DGeoGNNBundle"),
+    "EnhancedSamplingResult": (".enhanced_sampling", "EnhancedSamplingResult"),
+    "build_hct_tempered_system": (".enhanced_sampling", "build_hct_tempered_system"),
+    "run_tt_wtmetad": (".enhanced_sampling", "run_tt_wtmetad"),
     # Tier 3 Deep Chameleonic IK Sampling
     "DeepSamplingResult": (".deep_sampling", "DeepSamplingResult"),
     "generate_deep_chameleonic_ensemble": (".deep_sampling", "generate_deep_chameleonic_ensemble"),

@@ -1,12 +1,15 @@
 """
 Deployable Multi-Tier Macrocycle Permeability Inference API & Cascading Funnel.
 
-Supports 6 progressive speed-vs-accuracy tiers:
+Supports 7 progressive speed-vs-accuracy tiers:
   - ``"tier0"`` (< 10 ms/mol): 2D PhysChem + pH 7.4 + FPs (+ optional ChemBERTa-CLS)
   - ``"tier05"`` (< 10 ms/mol): Pure 2D + PhysicsDistiller distilled 3D/QM/Slab observables
   - ``"tier1"`` (~1.5 s/mol): Fast ETKDGv3 + MMFF dielectric switch + FreeSASA 3D-PSA/IMHB
   - ``"tier2_pure_physics"`` (~6-10 s/mol): Pure 2D + Tier 1 + OpenMM OBC2 + tmol + AIMNet2 + IMM1 Slab
   - ``"tier2_flagship"`` (~6-10 s/mol): Full Multi-Modal Physics + QM-GNN + Aux Prior + FPs
+  - ``"tier2_3d_flagship"`` (~1.5-2.5 s/mol): Strictly 3D Spatially Heterogeneous IMM1-GB PMF +
+    Asymmetric HCT + ``PhysRes_3D_GeoGNN_v2_SWA`` (zero 2D descriptors/FPs; automatic zero-fit
+    IMM1-GB PMF fallback when no ``.pt`` weights are provided)
   - ``"tier3_deep_ik"`` (+~3.7 s/bRo5 mol): Adaptive Macrocycle IK refinement for MW > 500
 
 All heavy optional dependencies (``tmol``, ``torch``, ``lightgbm``, ``xgboost``,
@@ -33,6 +36,7 @@ VALID_TIERS: Tuple[str, ...] = (
     "tier1",
     "tier2_pure_physics",
     "tier2_flagship",
+    "tier2_3d_flagship",
     "tier3_deep_ik",
 )
 
@@ -52,6 +56,12 @@ _PHYSICS_KEY_NAMES: Tuple[str, ...] = (
     "qm_esp_pi",
     "tmol_hbond",
     "tmol_lk_ball",
+    "imm1gb_pmf_barrier_kcal",
+    "imm1gb_amph_trap_kcal",
+    "hct_asym1_dG_kcal",
+    "hbd_max_q2_invB",
+    "sasa_hbdH_A2",
+    "a_min_perp_A2",
 )
 
 
@@ -125,16 +135,29 @@ def explain_design_guidance(physics_dict: Dict[str, float]) -> List[str]:
         )
 
     slab_iface = _get("slab_dG_interface")
-    if slab_iface is not None and slab_iface < -8.0:
+    imm1_trap = _get("imm1gb_amph_trap_kcal")
+    if (slab_iface is not None and slab_iface < -8.0) or (
+        imm1_trap is not None and imm1_trap > 2.5
+    ):
         advice.append(
-            "Deep membrane interface trapping (slab_dG_interface < -8 kcal/mol): reduce excess "
-            "lipophilicity / apolar SASA or rebalance amphiphilic moment to avoid bilayer retention."
+            "Lipophilic core / interface trapping detected (deep negative bilayer well): reduce "
+            "excess lipophilicity / apolar SASA or rebalance amphiphilic moment to avoid membrane retention."
+        )
+
+    hbd_q2b = _get("hbd_max_q2_invB")
+    if hbd_q2b is not None and hbd_q2b > 0.12:
+        advice.append(
+            "Single-donor HBD-H kinetic desolvation bottleneck (max q^2/B > 0.12 e^2/A): shield or "
+            "N-methylate the most exposed acidic NH/OH hydrogen to sharply lower core entry cost."
         )
 
     slab_bar = _get("slab_dG_transloc_barrier")
+    imm1_bar = _get("imm1gb_pmf_barrier_kcal")
     omm_dg = _get("omm_dG_transfer")
-    if (slab_bar is not None and slab_bar > 5.0) or (
-        omm_dg is not None and omm_dg > 10.0
+    if (
+        (slab_bar is not None and slab_bar > 5.0)
+        or (imm1_bar is not None and imm1_bar > 14.0)
+        or (omm_dg is not None and omm_dg > 10.0)
     ):
         advice.append(
             "Elevated membrane translocation barrier: mask polar surface area in apolar media "
@@ -192,6 +215,12 @@ def _extract_key_physics(row: Dict[str, float]) -> Dict[str, float]:
         "tmol_hbond": _first(["tmol_hbond_membrane_boltz", "tmol_hbond_water_boltz"]),
         "tmol_lk_ball": _first(["tmol_lk_ball_membrane_boltz", "tmol_lk_ball_water_boltz"]),
         "dE_reorg_min_psa": _first(["rel_delta_e_reorg_min_psa", "delta_e_reorg_min_psa"]),
+        "imm1gb_pmf_barrier_kcal": _first(["pmf_barrier_kT40"]),
+        "imm1gb_amph_trap_kcal": _first(["pmf_amph_trap_kT40"]),
+        "hct_asym1_dG_kcal": _first(["hct_asym1_dG_kT40"]),
+        "hbd_max_q2_invB": _first(["hbd_q2B_max_min"]),
+        "sasa_hbdH_A2": _first(["sasa_hbdH_mem"]),
+        "a_min_perp_A2": _first(["a_min_perp_mem"]),
     }
     return out
 
@@ -235,7 +264,7 @@ def _heuristic_physics_score(row: Dict[str, float], tier: str) -> Tuple[float, f
     return pred, std_proxy
 
 
-def _single_mol_worker(task: Tuple[str, Dict[str, Any]]) -> Tuple[Dict[str, float], Dict[str, np.ndarray], float]:
+def _single_mol_worker(task: Tuple[str, Dict[str, Any]]) -> Tuple[Dict[str, float], Dict[str, Any], float]:
     """Featurize one SMILES for Tier 1/2/3 inside worker process."""
     smi, cfg = task
     t0 = time.perf_counter()
@@ -261,7 +290,7 @@ def _single_mol_worker(task: Tuple[str, Dict[str, Any]]) -> Tuple[Dict[str, floa
     )
 
     row: Dict[str, float] = {}
-    lat_arrays: Dict[str, np.ndarray] = {}
+    lat_arrays: Dict[str, Any] = {}
 
     t1_feats = extract_tier1_descriptors(ens)
     row.update(t1_feats)
@@ -271,6 +300,55 @@ def _single_mol_worker(task: Tuple[str, Dict[str, Any]]) -> Tuple[Dict[str, floa
         row[k] = float(pka_info[k])
 
     if tier == "tier1":
+        return row, lat_arrays, float(time.perf_counter() - t0)
+
+    # Strictly-3D Flagship Tier: IMM1-GB PMF + Asymmetric HCT + PhysRes_3D_GeoGNN_v2_SWA
+    # Skips noisy unminimized tmol and slow 50-step OBC2 relaxation.
+    if tier == "tier2_3d_flagship":
+        from .geo_gnn_3d import build_conformer_3d_graph_features
+        from .imm1_gb_physics import compute_imm1_gb_pmf_ensemble
+
+        q_confs: Optional[np.ndarray] = None
+        e_qm: Optional[np.ndarray] = None
+        try:
+            from .qm_gnn_features import AIMNET2_SUPPORTED_Z, AIMNet2TorchWrapper, resolve_aimnet2_model_path
+
+            atomic_nums = [a.GetAtomicNum() for a in ens.mol.GetAtoms()]
+            if all(z in AIMNET2_SUPPORTED_Z for z in atomic_nums):
+                resolved = resolve_aimnet2_model_path(cfg.get("qm_model_path"), auto_download=False)
+                if resolved is not None and Path(resolved).exists():
+                    wrapper = AIMNet2TorchWrapper(model_path=resolved, device="cpu", auto_download=False)
+                    e_qm_raw, q_qm, _ = wrapper.evaluate_batch(
+                        ens.coords_A, atomic_nums, charges=float(Chem.GetFormalCharge(ens.mol))
+                    )
+                    if np.all(np.isfinite(q_qm)):
+                        q_confs = np.asarray(q_qm, dtype=np.float64)
+                    if np.all(np.isfinite(e_qm_raw)):
+                        e_qm = np.asarray(e_qm_raw, dtype=np.float64)
+        except Exception:
+            q_confs = None
+            e_qm = None
+
+        imm1_res = compute_imm1_gb_pmf_ensemble(
+            mol=ens.mol,
+            coords_A=ens.coords_A,
+            energies_gas_kcal=ens.mmff_energies_vac,
+            charges=ens.mmff_charges,
+            qm_charges=q_confs,
+            qm_energies_kcal=e_qm,
+            kT_eff=4.0,
+        )
+        row.update(imm1_res.features)
+
+        geo_graph = build_conformer_3d_graph_features(
+            mol=ens.mol,
+            coords_A=ens.coords_A,
+            energies_mem=ens.mmff_energies_low_eps,
+            energies_wat=ens.mmff_energies_high_eps,
+            charges_per_conf=q_confs if q_confs is not None else ens.mmff_charges,
+            k_confs=4,
+        )
+        lat_arrays["geo_graph_3d"] = geo_graph
         return row, lat_arrays, float(time.perf_counter() - t0)
 
     # Tier 2+ OpenMM OBC2 + tmol + AIMNet2 QM-GNN + IMM1 Slab
@@ -644,10 +722,18 @@ class MacrocyclePermeabilityPredictor:
         tier: Optional[str] = None,
         **kwargs: Any,
     ) -> "MacrocyclePermeabilityPredictor":
-        """Load a fitted joblib bundle from a model directory or ``.joblib`` file path."""
+        """Load a fitted joblib or PyTorch ``.pt`` bundle from a model directory or file path."""
         p = Path(model_dir)
-        joblib = importlib.import_module("joblib")
         if p.is_file():
+            if p.suffix == ".pt":
+                from .geo_gnn_3d import PhysRes3DGeoGNNBundle
+
+                bundle = PhysRes3DGeoGNNBundle.load(p)
+                inferred_tier = tier or "tier2_3d_flagship"
+                obj = cls(tier=str(inferred_tier), model_dir=p.parent, **kwargs)
+                obj._bundle_cache[str(inferred_tier)] = bundle
+                return obj
+            joblib = importlib.import_module("joblib")
             bundle = joblib.load(p)
             inferred_tier = tier or (bundle.get("tier") if isinstance(bundle, dict) else None) or p.stem
             obj = cls(tier=str(inferred_tier), model_dir=p.parent, **kwargs)
@@ -664,6 +750,14 @@ class MacrocyclePermeabilityPredictor:
             return None
         if tier in self._bundle_cache:
             return self._bundle_cache[tier]
+        if tier == "tier2_3d_flagship":
+            pt_path = self.model_dir / f"{tier}.pt"
+            if pt_path.exists():
+                from .geo_gnn_3d import PhysRes3DGeoGNNBundle
+
+                bundle = PhysRes3DGeoGNNBundle.load(pt_path)
+                self._bundle_cache[tier] = bundle
+                return bundle
         bundle_path = self.model_dir / f"{tier}.joblib"
         if not bundle_path.exists():
             return None
@@ -767,6 +861,8 @@ class MacrocyclePermeabilityPredictor:
             sm = np.stack([l["surf_membrane"] for l in lat_list], axis=0)
             sd = np.stack([l["surf_delta"] for l in lat_list], axis=0)
             aux_artifacts["qm_surface"] = np.hstack([sw, sm, sd]).astype(np.float64)
+        if all("geo_graph_3d" in l for l in lat_list) and lat_list:
+            aux_artifacts["geo_graphs_3d"] = [l["geo_graph_3d"] for l in lat_list]
         return feat_df, aux_artifacts
 
     def _predict_from_bundle(
@@ -775,7 +871,10 @@ class MacrocyclePermeabilityPredictor:
         feat_df: pd.DataFrame,
         aux_artifacts: Dict[str, Any],
     ) -> Tuple[np.ndarray, np.ndarray]:
-        """Dispatch prediction across arbitrary fitted joblib bundle schemas."""
+        """Dispatch prediction across fitted joblib or ``PhysRes3DGeoGNNBundle`` schemas."""
+        if hasattr(bundle, "predict_batch") and "geo_graphs_3d" in aux_artifacts:
+            pmf_bars = feat_df["pmf_barrier_kT40"].to_numpy(dtype=np.float64)
+            return bundle.predict_batch(aux_artifacts["geo_graphs_3d"], pmf_bars)
         if callable(bundle) and not isinstance(bundle, dict):
             preds = np.asarray(bundle(feat_df), dtype=np.float64).ravel()
             return preds, np.full_like(preds, 0.25)
@@ -924,6 +1023,28 @@ class MacrocyclePermeabilityPredictor:
         bundle = self._load_bundle(self.tier)
         if bundle is not None:
             preds, stds = self._predict_from_bundle(bundle, feat_df, aux)
+        elif self.tier == "tier2_3d_flagship":
+            from .geo_gnn_3d import zero_fit_imm1_gb_log_peff
+            from .imm1_gb_physics import IMM1GBPhysicsResult
+
+            preds = np.empty(len(feat_df), dtype=np.float64)
+            stds = np.empty(len(feat_df), dtype=np.float64)
+            for i in range(len(feat_df)):
+                r = feat_df.iloc[i]
+                stub = IMM1GBPhysicsResult(
+                    pmf_barrier_kT40=float(r.get("pmf_barrier_kT40", 10.5)),
+                    pmf_core_kT40=float(r.get("pmf_core_kT40", 10.5)),
+                    pmf_interface_kT40=float(r.get("pmf_interface_kT40", 0.0)),
+                    pmf_amph_trap_kT40=float(r.get("pmf_amph_trap_kT40", 0.0)),
+                    hct_asym1_dG_kT40=float(r.get("hct_asym1_dG_kT40", -32.0)),
+                    hct_p85_dG_kT40=float(r.get("hct_p85_dG_kT40", -32.0)),
+                    hbd_q2B_max_min=float(r.get("hbd_q2B_max_min", 0.08)),
+                    hbd_q2B_l2_min=float(r.get("hbd_q2B_l2_min", 0.08)),
+                    hbd_q2B_sum_mem=float(r.get("hbd_q2B_sum_mem", 0.10)),
+                    sasa_hbdH_mem=float(r.get("sasa_hbdH_mem", 10.0)),
+                    a_min_perp_mem=float(r.get("a_min_perp_mem", 60.0)),
+                )
+                preds[i], stds[i] = zero_fit_imm1_gb_log_peff(stub)
         else:
             preds = np.empty(len(feat_df), dtype=np.float64)
             stds = np.empty(len(feat_df), dtype=np.float64)

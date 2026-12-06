@@ -369,3 +369,170 @@ def test_predictor_and_cascade_end_to_end(tmp_path):
     assert len(res.final_predictions) == 1
     assert set(res.stage_counts.keys()) == {"tier0", "tier1", "tier2_flagship", "tier3_deep_ik"}
     assert np.isfinite(res.final_predictions[0].predicted_log_peff)
+
+
+def test_imm1_gb_pmf_physics(mc_ensembles):
+    from openmm_dock.permeability import compute_imm1_gb_pmf_ensemble
+
+    _, ens_4598, ens_3732 = mc_ensembles
+    res_high = compute_imm1_gb_pmf_ensemble(
+        ens_4598.mol,
+        ens_4598.coords_A,
+        charges=ens_4598.mmff_charges,
+        kT_eff=4.0,
+        max_pmf_confs=4,
+    )
+    res_low = compute_imm1_gb_pmf_ensemble(
+        ens_3732.mol,
+        ens_3732.coords_A,
+        charges=ens_3732.mmff_charges,
+        kT_eff=4.0,
+        max_pmf_confs=4,
+    )
+    assert np.isfinite(res_high.pmf_barrier_kT40)
+    assert np.isfinite(res_high.hct_asym1_dG_kT40)
+    assert res_high.a_min_perp_mem > 0.0
+    assert res_low.pmf_barrier_kT40 > 0.0
+    assert len(res_high.pmf_profile_kcal) == len(res_high.z_grid_A)
+
+
+def test_enhanced_sampling_tt_wtmetad(mc_ensembles):
+    from openmm_dock.permeability import run_tt_wtmetad
+
+    _, ens_4598, _ = mc_ensembles
+    res = run_tt_wtmetad(
+        ens_4598.mol,
+        [ens_4598.coords_A[0]],
+        charges=ens_4598.mmff_charges,
+        md_ps_per_seed=2.0,
+        n_snaps_per_seed=2,
+        temp_k=500.0,
+        lambda_tors=0.35,
+        seed=42,
+    )
+    assert res.status == "ok"
+    assert res.n_kept >= 1
+    assert res.conformers_A.shape[1:] == ens_4598.coords_A.shape[1:]
+    assert np.all(np.isfinite(res.conformers_A))
+    assert np.all(np.isfinite(res.energies_kcal))
+
+
+def test_geo_gnn_3d_bundle_roundtrip(mc_ensembles, tmp_path):
+    from openmm_dock.permeability import (
+        PhysRes3DGeoGNNBundle,
+        build_conformer_3d_graph_features,
+    )
+    from openmm_dock.permeability.geo_gnn_3d import _create_gnn_module
+
+    _, ens_4598, ens_3732 = mc_ensembles
+    g1 = build_conformer_3d_graph_features(
+        ens_4598.mol,
+        ens_4598.coords_A,
+        energies_mem=ens_4598.mmff_energies_low_eps,
+        energies_wat=ens_4598.mmff_energies_high_eps,
+        charges_per_conf=ens_4598.mmff_charges,
+        k_confs=4,
+    )
+    g2 = build_conformer_3d_graph_features(
+        ens_3732.mol,
+        ens_3732.coords_A,
+        energies_mem=ens_3732.mmff_energies_low_eps,
+        energies_wat=ens_3732.mmff_energies_high_eps,
+        charges_per_conf=ens_3732.mmff_charges,
+        k_confs=4,
+    )
+    assert g1["X_node"].shape == (4, ens_4598.mol.GetNumAtoms(), 27)
+    assert g1["conf_feats"].shape == (4, 7)
+    assert np.all(np.isfinite(g1["X_node"]))
+
+    m0 = _create_gnn_module()
+    m1 = _create_gnn_module()
+    bundle = PhysRes3DGeoGNNBundle(
+        state_dicts=[m0.state_dict(), m1.state_dict()],
+        n_mean=np.zeros(27, dtype=np.float32),
+        n_std=np.ones(27, dtype=np.float32),
+        cf_mean=np.zeros(7, dtype=np.float32),
+        cf_std=np.ones(7, dtype=np.float32),
+        anchor_mu=-10.0,
+        anchor_sd=5.0,
+        anchor_slope=0.55,
+        anchor_intercept=-6.0,
+        res_scale=0.40,
+        device="cpu",
+    )
+    pt_path = tmp_path / "tier2_3d_flagship.pt"
+    bundle.save(pt_path)
+    loaded = PhysRes3DGeoGNNBundle.load(pt_path, device="cpu")
+    preds, stds = loaded.predict_batch([g1, g2], [5.0, 18.0])
+    assert preds.shape == (2,)
+    assert stds.shape == (2,)
+    assert np.all(np.isfinite(preds))
+    assert np.all(np.isfinite(stds))
+    assert preds[0] > preds[1]  # lower PMF barrier should predict higher permeability
+
+
+def test_tier2_3d_flagship_predictor_and_guidance(tmp_path):
+    from openmm_dock.permeability import (
+        MacrocyclePermeabilityPredictor,
+        PhysRes3DGeoGNNBundle,
+        VALID_TIERS,
+        explain_design_guidance,
+    )
+    from openmm_dock.permeability.geo_gnn_3d import _create_gnn_module
+
+    assert "tier2_3d_flagship" in VALID_TIERS
+    smis = [SMI_MC4598, SMI_MC3732]
+
+    # 1. Zero-fit IMM1-GB PMF fallback (no .pt file supplied)
+    pred_zf = MacrocyclePermeabilityPredictor(
+        tier="tier2_3d_flagship",
+        n_confs=4,
+        max_mmff_iters=500,
+    )
+    out_zf = pred_zf.predict(smis, cache_dir=tmp_path / "cache_3d")
+    assert len(out_zf) == 2
+    for p in out_zf:
+        assert p.tier == "tier2_3d_flagship"
+        assert np.isfinite(p.predicted_log_peff)
+        assert p.permeability_class in {"high", "moderate", "low"}
+        assert np.isfinite(p.key_physics["imm1gb_pmf_barrier_kcal"])
+        assert np.isfinite(p.key_physics["hct_asym1_dG_kcal"])
+        assert np.isfinite(p.key_physics["hbd_max_q2_invB"])
+        assert len(p.design_guidance) >= 1
+
+    # 2. Loaded PhysRes_3D_GeoGNN_v2_SWA .pt bundle inference
+    model_dir = tmp_path / "models_3d"
+    model_dir.mkdir()
+    m0 = _create_gnn_module()
+    bundle = PhysRes3DGeoGNNBundle(
+        state_dicts=[m0.state_dict()],
+        n_mean=np.zeros(27, dtype=np.float32),
+        n_std=np.ones(27, dtype=np.float32),
+        cf_mean=np.zeros(7, dtype=np.float32),
+        cf_std=np.ones(7, dtype=np.float32),
+        anchor_mu=-10.0,
+        anchor_sd=5.0,
+        anchor_slope=0.55,
+        anchor_intercept=-6.0,
+        res_scale=0.40,
+        device="cpu",
+    )
+    pt_path = model_dir / "tier2_3d_flagship.pt"
+    bundle.save(pt_path)
+
+    pred_pt = MacrocyclePermeabilityPredictor.load(pt_path, n_confs=4, max_mmff_iters=500)
+    assert pred_pt.tier == "tier2_3d_flagship"
+    out_pt = pred_pt.predict(smis, cache_dir=tmp_path / "cache_3d")
+    assert len(out_pt) == 2
+    assert all(np.isfinite(p.predicted_log_peff) for p in out_pt)
+
+    # 3. Verify new IMM1-GB trapping & HBD-H bottleneck guidance triggers
+    advice = explain_design_guidance({
+        "imm1gb_amph_trap_kcal": 4.2,
+        "hbd_max_q2_invB": 0.16,
+        "imm1gb_pmf_barrier_kcal": 19.5,
+    })
+    joined = " ".join(advice)
+    assert "Lipophilic core / interface trapping" in joined
+    assert "Single-donor HBD-H kinetic desolvation bottleneck" in joined
+    assert "Elevated membrane translocation barrier" in joined
