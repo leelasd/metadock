@@ -386,6 +386,42 @@ __PLOTLY_SCRIPT__
   .neg-cell { color: #b91c1c; background: #fef2f2; font-weight: 600; }
   .extrap-2grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   @media (max-width: 980px) { .extrap-2grid { grid-template-columns: 1fr; } }
+  details.glossary {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 20px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  details.glossary summary {
+    cursor: pointer; font-size: 1.08rem; font-weight: 700; color: var(--ink);
+    list-style: none; display: flex; justify-content: space-between; align-items: center;
+  }
+  details.glossary summary::-webkit-details-marker { display: none; }
+  details.glossary summary .sum-hint {
+    font-size: 0.78rem; font-weight: 600; color: var(--muted);
+    background: #f1f5f9; padding: 3px 10px; border-radius: 999px;
+  }
+  .gloss-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-top: 14px;
+  }
+  @media (max-width: 980px) { .gloss-grid { grid-template-columns: 1fr; } }
+  .gloss-card {
+    border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px;
+    background: #f8fafc; border-left: 4px solid var(--teal);
+  }
+  .gloss-card.ml { border-left-color: var(--purple); }
+  .gloss-card.combo { border-left-color: var(--crimson); }
+  .gloss-card.base { border-left-color: #64748b; }
+  .gloss-card h3 {
+    margin: 0 0 8px; font-size: 0.92rem; color: var(--ink);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .gloss-card ul { margin: 0; padding-left: 16px; font-size: 0.82rem; color: #334155; }
+  .gloss-card li { margin-bottom: 6px; }
+  .gloss-card li:last-child { margin-bottom: 0; }
+  .gloss-card code {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 4px;
+    padding: 1px 5px; font-size: 0.78rem; font-weight: 700; color: #0f172a;
+  }
   footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
 </style>
 </head>
@@ -426,6 +462,52 @@ __PLOTLY_SCRIPT__
       <div class="k-sub"><strong>3D_Combo_Rank</strong> #1 (novel +0.554) &gt; 3D_Combo_Cal +0.613 &gt; PhysRes +0.596 &gt; HCT_asym1 +0.587 &gt;&gt; OBC2 +0.418</div>
     </div>
   </div>
+
+  <!-- METHOD GUIDE & LABEL GLOSSARY -->
+  <details class="glossary" open>
+    <summary>
+      <span>Method Guide — What Does Each Model Label Mean?</span>
+      <span class="sum-hint">Click to collapse / expand</span>
+    </summary>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <h3><span class="pill phys">Physics-Only</span> Zero Fitted Permeability Parameters</h3>
+        <ul>
+          <li><code>IMM1-GB + HCT(1.00/1.00)</code> — <strong>Hydration-Unified 3-Zone Spatial Bilayer (Best Zero-Fit All-Rounder):</strong> Redesigned Lazaridis IMM1 implicit membrane (water ε=78.5 → headgroups ε≈15 → core ε=2.0) computing depth/orientation PMF + lipophilic trapping with unscaled standard Amber <code>mbondi</code> radii (<code>1.00×</code> polar-H, <code>1.00×</code> N/O). Eliminates polar double-counting so one equation nails hydration RMSE (1.39 kcal/mol), PAMPA, and experimental <strong>EPSA (ρ=+0.799)</strong>.</li>
+          <li><code>IMM1-GB PMF (0.85/0.85)</code> — Same 3-zone IMM1-GB PMF bilayer model using tightened polar radii (<code>0.85×</code> polar-H / N / O).</li>
+          <li><code>HCT_asym1_kT40</code> — <strong>Isotropic Asymmetric Polar-H GB (Best on Stereo Cliffs &amp; ≥12-mers):</strong> Two-state transfer (ε=78.5→2.0, no linear nonpolar SASA credit) with asymmetric radii (<code>0.72×</code> polar-H, <code>0.88×</code> N/O) Boltzmann-averaged at <code>kT=4.0 kcal/mol</code>. Penalizes naked amide N–H severely (~8–9 kcal/mol) and never lets giant greasy tails cancel exposed HBDs.</li>
+          <li><code>IMM1+HCT+HBD Triad</code> (<code>Physics Triad</code>) — Equal-weight z-score average of <code>IMM1-GB PMF</code> barrier, <code>HCT_asym1_kT40</code>, and worst single exposed donor penalty (<code>max q²/B</code>).</li>
+          <li><code>OBC2 (300K)</code> — Classical off-the-shelf OpenMM Onufriev–Bashford–Case isotropic GB baseline at 300 K; under-penalizes naked amide protons and misses lipophilic core trapping.</li>
+        </ul>
+      </div>
+
+      <div class="gloss-card ml">
+        <h3><span class="pill ml">3D-ML Only</span> Trained Strictly on 3,444 PAMPA (Zero 2D FPs, Zero Physics Anchor)</h3>
+        <ul>
+          <li><code>Pure3D_GeoGNN_v2_SWA</code> — <strong>Multi-Conformer 3D Geometric GNN:</strong> Passes messages across 9 spatial distance-shell channels (0.9–5.4 Å, capturing through-space IMHBs) using 3D atomic/quantum features (AIMNet2 charges, Born radii, local ESP, burial) with <strong>Stochastic Weight Averaging (SWA)</strong>. Excels on Caco-2 and MW ≤1,250 Da, but without a physics anchor can invert on &gt;1,300 Da PAMPA lariats (acting like a cLogP proxy).</li>
+          <li><code>Pure3D_SVR</code> — Classical RBF-kernel Support Vector Regressor trained on summary 3D conformer descriptors (3D-PSA, Born-radius donor penalties, dipole, amphiphilic moment, cross-sectional area).</li>
+        </ul>
+      </div>
+
+      <div class="gloss-card combo">
+        <h3><span class="pill combo">Physics + 3D-ML Combo</span> Production Hybrid Tier (Zero CycPeptMPDB Retraining)</h3>
+        <ul>
+          <li><code>PhysRes_3D_GeoGNN_v2_SWA</code> — <strong>Physics-Residual 3D-GeoGNN (Single-Model Flagship):</strong> Starts from the zero-fit <code>IMM1-GB PMF</code> anchor and trains the 3D-GeoGNN strictly on the residual error (<code>y − y_phys</code>), shrunk by <code>0.40×</code> so neural refinement cannot easily overrule bilayer physics.</li>
+          <li><code>3D_Combo_Cal_RMSE</code> — <strong>Calibrated 3D Ensemble (Within-Lab PAMPA Winner):</strong> Weighted combination of <code>IMM1-GB PMF</code> + <code>PhysRes_3D_GeoGNN</code> + <code>Pure3D_SVR</code> calibrated directly to absolute <code>Log Peff</code> (cm/s) for lowest RMSE.</li>
+          <li><code>3D_Combo_Rank</code> — <strong>Rank-Averaged 3D Ensemble (RRCK &amp; Extrapolation Winner):</strong> Rank/z-score ensemble of physics + 3D-ML models; immune to inter-assay offset shifts and rescues giant ≥12-mer extrapolation.</li>
+        </ul>
+      </div>
+
+      <div class="gloss-card base">
+        <h3><span class="pill base">Baselines</span> 2D &amp; Static 3D Reference Benchmarks</h3>
+        <ul>
+          <li><code>2D TPSA</code> — Standard 2D Topological Polar Surface Area (negated so lower TPSA = higher predicted flux). Blind to 3D folding, IMHBs, and stereoisomers (gives <code>NaN</code> on constant-TPSA isomer sets).</li>
+          <li><code>min 3D-PSA</code> — Minimum 3D polar solvent-accessible surface area across the conformer ensemble; captures coarse folding without electrostatics or bilayer energetics.</li>
+          <li><code>cLogP</code> — Calculated 2D octanol–water partition coefficient (Wildman–Crippen). Helps below cLogP ~4, but fails or inverts above cLogP ~5 due to lipophilic membrane trapping.</li>
+        </ul>
+      </div>
+    </div>
+  </details>
 
   <!-- SECTION 1: 4-WAY PER-SERIES INTERACTIVE SCATTER -->
   <div class="section-card">
