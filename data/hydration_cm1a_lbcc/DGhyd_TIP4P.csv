@@ -1,0 +1,427 @@
+NAME,SMILES,EXPT,1.20*CM5,1.14*CM1A,1.14*CM1A-LBCC,AM1-BCC/GAFF
+methyl chloride,CCl,-0.55,0.724,0.76657,-0.77243,0.81
+dichloromethane,C(Cl)Cl,-1.31,0.259,0.128177,-1.898823,0.23
+chloroform,C(Cl)(Cl)Cl,-1.08,0.334,0.206861,-1.370139,0.32
+carbon tetrachloride,C(Cl)(Cl)(Cl)Cl,0.08,1.217,1.272447,0.950447,1.41
+ethyl chloride,CCCl,-0.63,1.074,0.913322,-0.611678,0.78
+"1,1-dichloroethane",CC(Cl)Cl,-0.85,0.074,-0.26175,-2.09875,0.17
+"1,2-dichloroethane",C(CCl)Cl,-1.79,-0.025,-0.470604,-2.900604,-0.52
+"1,1,1-trichloroethane",CC(Cl)(Cl)Cl,-0.19,1.0,0.70818,-0.45682,0.75
+"1,1,2-trichloroethane",C(C(Cl)Cl)Cl,-1.99,-0.141,-0.436831,-3.110831,-0.5
+"1,1,2,2-tetrachloroethane",C(C(Cl)Cl)(Cl)Cl,-2.47,-0.024,-0.166807,-2.740807,-0.53
+"1,1,1,2-tetrachloroethane",C(C(Cl)(Cl)Cl)Cl,-1.28,-0.073,-0.214513,-2.055513,-0.11
+pentachloroethane,C(C(Cl)(Cl)Cl)(Cl)Cl,-1.39,0.116,-0.015208,-1.582208,0.13
+1-chloropropane,CCCCl,-0.33,0.929,0.762467,-0.798533,0.92
+2-chloropropane,CC(C)Cl,-0.25,1.24,0.979426,-0.585574,0.82
+"1,2-dichloropropane",C[C@@H](CCl)Cl,-1.27,0.632,0.080995,-2.207005,-0.2
+"1,3-dichloropropane",C(CCl)CCl,-1.9,0.261,-0.00785,-2.43885,-0.38
+1-chlorobutane,CCCCCl,-0.16,1.047,1.037272,-0.515728,0.99
+2-chlorobutane,CC[C@H](C)Cl,0.0,1.332,0.881894,-0.691106,1.21
+2-chloro-2-methylbutane,CCC(C)(C)Cl,1.09,1.709,1.135569,-0.414431,
+"1,4-dichlorobutane",C(CCCl)CCl,-2.32,0.466,0.063102,-2.651898,-0.27
+1-chloropentane,CCCCCCl,-0.07,1.079,1.064074,-0.465926,1.1
+1-chlorohexane,CCCCCCCl,0.0,2.016,1.916964,0.371964,1.23
+1-chloroheptane,CCCCCCCCl,0.29,1.809,1.879792,0.311792,1.53
+3-chloro-1-propene,C=CCCl,-0.57,1.274,1.064238,-0.419762,0.88
+methyl bromide,CBr,-0.82,-0.257,0.161923,-1.023077,1.09
+dibromo methane,C(Br)Br,-1.96,-1.126,-0.599112,-1.994112,0.87
+tribromomethane (bromoform),C(Br)(Br)Br,-2.13,-0.577,-0.122948,-1.038948,0.88
+bromoethane,CCBr,-0.74,-0.003,0.482527,-0.702473,0.93
+"1,2-dibromoethane",C(CBr)Br,-2.33,-1.682,-1.117552,-2.906552,0.19
+1-bromopropane,CCCBr,-0.56,-0.058,0.461198,-0.713802,1.29
+2-bromopropane,CC(C)Br,-0.48,0.28,0.701169,-0.405831,0.97
+1-bromobutane,CCCCBr,-0.4,0.591,1.146191,-0.014809,1.68
+1-bromo-2-methylpropane,CC(C)CBr,-0.03,0.22,0.935215,-0.177785,1.24
+2-bromo-2-methylpropane,CC(C)(C)Br,0.85,0.133,0.682145,-0.435855,0.89
+1-bromopentane,CCCCCBr,-0.1,0.668,1.306776,0.203776,1.5
+1-bromohexane,CCCCCCBr,0.18,1.726,2.147144,0.975144,1.78
+1-bromoheptane,CCCCCCCBr,0.34,0.795,1.63137,0.44437,1.66
+1-bromooctane,CCCCCCCCBr,0.52,1.193,1.568104,0.415104,1.92
+halothane,[C@@H](C(F)(F)F)(Cl)Br,-0.11,1.095,1.506788,0.630788,0.7
+"1-bromo-1,2,2,2-tetrafluoroethane",[C@@H](C(F)(F)F)(F)Br,0.5,0.573,0.994248,0.602248,0.46
+methoxyflurane,COC(C(Cl)Cl)(F)F,-1.12,0.248,-1.024465,-1.687464,-0.71
+"1-chloro-2,2,2-trifluoroethyl difluoromethyl ether",[C@@H](C(F)(F)F)(OC(F)F)Cl,0.1,1.804,0.168169,0.086169,-1.38
+formaldehyde,C=O,-2.75,-2.396,-2.267939,-3.414939,-3.22
+acetaldehyde,CC=O,-3.5,-2.845,-2.391913,-3.571913,-3.39
+propanal,CCC=O,-3.44,-2.453,-1.961351,-3.146351,-3.08
+butanal,CCCC=O,-3.18,-2.62,-2.086313,-3.233313,-3.01
+2-methylpropanal,CC(C)C=O,-2.86,-2.203,-1.863501,-3.046501,-2.93
+pentanal,CCCCC=O,-3.03,-2.316,-1.789878,-2.933878,-2.96
+hexanal,CCCCCC=O,-2.81,-2.04,-1.519419,-2.660419,-2.96
+heptanal,CCCCCCC=O,-2.67,-2.004,-1.538088,-2.694088,-2.63
+octanal,CCCCCCCC=O,-2.29,-2.031,-1.206318,-2.352318,-2.57
+nonanal,CCCCCCCCC=O,-2.07,-1.367,-0.780082,-1.937082,-2.51
+(E)-But-2-enal,C/C=C/C=O,-4.23,-3.796,-2.586359,-3.653359,-3.66
+(E)-Hex-2-enal,CCC/C=C/C=O,-3.68,-3.107,-1.406638,-2.500638,-3.22
+(E)-Oct-2-enal,CCCCC/C=C/C=O,-3.44,-3.245,-1.630185,-2.681185,-2.47
+acetone,CC(=O)C,-3.81,-3.461,-2.639063,-3.821063,-3.36
+2-butanone,CCC(=O)C,-3.71,-2.734,-2.142172,-3.337172,
+2-pentanone,CCCC(=O)C,-3.52,-2.882,-2.322521,-3.492521,-3.29
+3-pentanone,CCC(=O)CC,-3.41,-2.984,-2.424803,-3.623803,-2.7
+3-methyl-2-butanone,CC(C)C(=O)C,-3.25,-2.726,-2.293125,-3.507125,-2.93
+2-hexanone,CCCCC(=O)C,-3.29,-2.893,-2.373038,-3.557038,-2.77
+methyl isobutyl ketone,CC(C)CC(=O)C,-3.05,-2.148,-1.571707,-2.735707,-2.96
+2-heptanone,CCCCCC(=O)C,-3.04,-2.64,-1.769668,-2.930668,-2.8
+4-heptanone,CCCC(=O)CCC,-2.92,-2.465,-1.865278,-3.016278,-2.68
+2-octanone,CCCCCCC(=O)C,-2.88,-2.687,-1.897953,-3.085953,-2.3
+2-nonanone,CCCCCCCC(=O)C,-2.5,-1.794,-1.421463,-2.568463,-2.51
+5-nonanone,CCCCC(=O)CCCC,-2.65,-2.554,-1.779823,-2.985823,-2.34
+2-decanone,CCCCCCCCC(=O)C,-2.35,-2.319,-1.453279,-2.612279,-1.98
+2-undecanone,CCCCCCCCCC(=O)C,-2.15,-1.368,-0.694033,-1.863033,-2.12
+cyclopentanone,C1CCC(=O)C1,-4.71,-3.814,-2.857052,-3.982052,-3.71
+cyclohexanone,C1CCC(=O)CC1,-4.91,-3.093,-2.403675,-3.538675,-3.84
+pentanenitrile,CCCCC#N,-2.24,-3.589,-2.218063,-2.789063,-2.16
+acetonitile,CC#N,-3.85,-4.47,-3.220229,-3.819229,-2.51
+propionitrile,CCC#N,-3.64,-4.198,-2.919621,-3.497621,-1.27
+butanenitrile,CCCC#N,-3.52,-4.047,-2.697596,-3.265596,-2.23
+methylamine,CN,-4.56,-2.755,-5.762172,-4.447172,-3.44
+ethylamine,CCN,-4.5,-2.559,-5.735096,-4.444096,-3.14
+1-propanamine,CCCN,-4.39,-2.346,-5.237601,-3.968601,-3.05
+1-butanamine,CCCCN,-4.24,-2.192,-4.822325,-3.570325,-2.82
+1-pentanamine,CCCCCN,-4.09,-2.092,-4.651606,-3.362606,-2.99
+1-hexanamine,CCCCCCN,-3.96,-1.787,-4.753683,-3.484683,-2.54
+1-heptanamine,CCCCCCCN,-3.79,-1.151,-4.036043,-2.740043,-2.72
+1-octanamine,CCCCCCCCN,-3.66,-0.897,-4.201425,-2.917425,-2.38
+cyclohexanamine,C1CCC(CC1)N,-4.6,-2.935,-5.553484,-4.246484,-3.94
+nitro-methane,C[N+](=O)[O-],-4.02,-4.466,-7.911737,-3.691737,-2.03
+nitroethane,CC[N+](=O)[O-],-3.71,-3.908,-7.89269,-3.75969,-1.73
+1-nitropropane,CCC[N+](=O)[O-],-3.34,-2.98,-6.943904,-2.815904,-1.38
+2-nitropropane,CC(C)[N+](=O)[O-],-3.14,-3.352,-7.395317,-3.380317,-1.61
+1-nitrobutane,CCCC[N+](=O)[O-],-3.1,-2.878,-6.534844,-2.526844,-1.51
+1-nitropentane,CCCCC[N+](=O)[O-],-2.82,-2.726,-6.57797,-2.44397,-1.29
+acetic acid,CC(=O)O,-6.7,-5.79,-5.533346,-6.533346,-5.95
+propanoic acid,CCC(=O)O,-6.46,-5.311,-5.451161,-6.494161,-6.41
+butanoic acid,CCCC(=O)O,-6.36,-5.032,-5.206271,-6.236271,-5.46
+pentanoic acid,CCCCC(=O)O,-6.16,-4.621,-4.447969,-5.431969,-5.37
+3-methylbutanoic acid,CC(C)CC(=O)O,-6.1,-4.97,-4.993508,-6.046508,-5.51
+hexanoic acid,CCCCCC(=O)O,-6.22,-5.244,-4.927737,-5.962737,-5.08
+methanol,CO,-5.1,-3.591,-3.494061,-5.298061,-3.48
+ethanol,CCO,-5.01,-3.047,-3.139789,-4.968789,-3.45
+1-propanol,CCCO,-4.86,-3.033,-3.120086,-4.980086,-3.12
+isopropyl alcohol (2-propanol),CC(C)O,-4.75,-3.164,-3.46852,-5.30152,-3.28
+1-butanol,CCCCO,-4.72,-2.364,-2.54532,-4.40732,-3.14
+2-methyl-1-propanol,CC(C)CO,-4.5,-1.804,-1.826001,-3.698001,-2.96
+2-butanol,CC[C@H](C)O,-4.62,-2.938,-3.07409,-4.94709,-3.12
+2-methylpropan-2-ol,CC(C)(C)O,-4.47,-2.894,-3.222514,-5.099514,-3.09
+1-pentanol,CCCCCO,-4.57,-2.018,-2.165184,-4.054184,-3.14
+2-pentanol,CCC[C@@H](C)O,-4.39,-2.152,-2.602387,-4.391387,-2.87
+3-pentanol,CCC(CC)O,-4.35,-1.779,-2.385423,-4.139423,-2.95
+2-methylbutan-1-ol,CC[C@@H](C)CO,-4.42,-1.969,-2.113585,-3.919585,-2.78
+3-methyl-1-butanol,CC(C)CCO,-4.42,-2.33,-2.407272,-4.213272,-2.92
+2-methyl-2-butanol,CCC(C)(C)O,-4.43,-1.978,-2.504296,-4.331296,-2.96
+1-hexanol,CCCCCCO,-4.41,-2.228,-2.377237,-4.215237,-3.03
+3-hexanol,CCC[C@H](CC)O,-4.06,-1.607,-2.185251,-3.878251,-2.63
+2-methyl-2-pentanol,CCCC(C)(C)O,-3.93,-2.07,-2.634924,-4.452924,-2.79
+4-methyl-2-pentanol,C[C@H](CC(C)C)O,-3.74,-2.701,-3.180654,-4.939654,-2.75
+2-methylpentan-3-ol,CC[C@H](C(C)C)O,-3.89,-2.534,-2.697355,-4.462355,-2.19
+1-hepanol,CCCCCCCO,-4.21,-1.759,-2.073021,-3.881021,-2.72
+1-octanol,CCCCCCCCO,-4.09,-1.335,-1.264538,-3.120538,-2.65
+1-nonanol,CCCCCCCCCO,-3.89,-1.412,-1.342736,-3.191736,-2.54
+1-decanol,CCCCCCCCCCO,-3.64,-1.203,-1.142912,-3.000912,-2.49
+cyclopentanol,C1CCC(C1)O,-5.5,-3.4,-3.397692,-5.311692,-4.15
+cyclohexanol,C1CCC(CC1)O,-5.47,-3.106,-3.610557,-5.336557,-4.26
+cycloheptanol,C1CCCC(CC1)O,-5.48,-3.076,-3.525897,-5.315897,-4.15
+prop-2-en-1-ol,C=CCO,-5.03,-2.777,-3.336801,-4.998801,-3.23
+2-methoxyethanol,COCCO,-6.76,-5.586,-5.023751,-6.757751,-5.37
+2-ethoxyethanol,CCOCCO,-6.7,-5.105,-4.664697,-6.228697,-4.77
+2-propoxyethanol,CCCOCCO,-6.41,-4.394,-4.029452,-5.630452,-4.21
+2-n-butoxy-1-ethanol,CCCCOCCO,-6.26,-4.294,-3.979361,-5.661361,-4.07
+"2,2,2-trifluoroethanol",C(C(F)(F)F)O,-4.31,-1.271,-1.608259,-2.873259,-3.95
+ethanethiol,CCS,-1.15,1.507,1.488702,-1.165298,-0.4
+n-propanethiol,CCCS,-1.06,1.212,1.154701,-1.448299,-0.3
+n-butanethiol,CCCCS,-1.0,1.419,1.464722,-1.151278,-0.12
+diethyl sulfide,CCSCC,-1.46,0.775,0.870943,-1.668057,0.21
+di-n-propyl sulfide,CCCSCCC,-1.28,2.031,2.153768,-0.383232,0.49
+diisopropyl sulfide,CC(C)SC(C)C,-1.21,1.539,1.355298,-1.233702,0.1
+diethyl disulfide,CCSSCC,-1.64,0.538,0.819388,-1.145612,-0.07
+benzene,c1ccccc1,-0.86,-0.139,-1.49203,-0.90303,-0.6
+toluene,Cc1ccccc1,-0.89,0.291,-1.495599,-0.969599,-0.7
+ethylbenzene,CCc1ccccc1,-0.79,0.005,-1.755303,-1.229303,-0.59
+"1,2-dimethylbenzene",Cc1ccccc1C,-0.9,-0.43,-2.142351,-1.707351,-0.52
+"1,3-dimethylbenzene",Cc1cccc(c1)C,-0.83,-0.057,-2.026868,-1.586868,-0.17
+"p-xylene (1,4-dimethylbenzene)",Cc1ccc(cc1)C,-0.8,0.67,-1.236894,-0.800894,-0.67
+propylbenzene,CCCc1ccccc1,-0.53,0.355,-1.437856,-0.926856,0.01
+1-methylethylbenene,CC(C)c1ccccc1,-0.3,0.24,-1.629208,-1.105208,-0.31
+"1,2,3-trimethylbenzene",Cc1cccc(c1C)C,-1.21,-1.107,-2.95654,-2.62054,-0.65
+"1,2,4-trimethylbenzene",Cc1ccc(c(c1)C)C,-0.86,-0.492,-2.75094,-2.40694,-0.36
+"1,3,5-trimethylbenzene",Cc1cc(cc(c1)C)C,-0.9,0.242,-1.723986,-1.373986,0.04
+1-ethyl-2-methylbenzene,CCc1ccccc1C,-1.04,0.605,-1.319394,-0.876394,-0.77
+1-ethyl-4-methylbenzene,CCc1ccc(cc1)C,-0.95,-0.043,-2.098985,-1.653985,-0.05
+butylbenzene,CCCCc1ccccc1,-0.4,0.973,-0.65204,-0.13004,-0.3
+2-methylpropylbenzene,CC(C)Cc1ccccc1,0.16,0.81,-1.010792,-0.488792,0.0
+1-methylpropylbenzene,CC[C@H](C)c1ccccc1,-0.45,0.557,-1.311823,-0.785823,0.04
+tert-butylbenzene,CC(C)(C)c1ccccc1,-0.44,-0.133,-2.043539,-1.513539,-0.42
+4-isopropyltoluene,Cc1ccc(cc1)C(C)C,-0.68,0.46,-1.480388,-1.040388,0.2
+pentylbenzene,CCCCCc1ccccc1,-0.23,0.733,-0.959193,-0.441193,0.05
+n-hexylbenzene,CCCCCCc1ccccc1,-0.04,1.768,0.161523,0.693523,0.24
+styrene,C=Cc1ccccc1,-1.24,-0.301,-2.099814,-1.606814,-1.32
+alpha-methylstyrene,CC(=C)c1ccccc1,-1.24,-0.455,-2.246161,-1.733161,-1.26
+biphenyl,c1ccc(cc1)c2ccccc2,-2.66,-1.499,-4.251396,-3.318396,-3.5
+naphthalene,c1ccc2ccccc2c1,-2.4,-1.503,-4.025122,-3.256122,-3.34
+1-methylnaphthalene,Cc1cccc2c1cccc2,-2.44,-2.174,-4.183438,-3.462438,-3.24
+"1,3-dimethylnaphthalene",Cc1cc(c2ccccc2c1)C,-2.47,-1.376,-3.563571,-2.928571,-2.79
+"1,4-dimethylnaphthalene",Cc1ccc(c2c1cccc2)C,-2.82,-1.42,-4.107789,-3.490789,-3.29
+"2,3-dimethylnaphthalene",Cc1cc2ccccc2cc1C,-2.78,-1.606,-4.025463,-3.397463,-2.59
+"2,6-dimethylnaphthalene",Cc1ccc2cc(ccc2c1)C,-2.63,-1.423,-3.85395,-3.19995,-2.65
+1-ethylnaphthalene,CCc1cccc2c1cccc2,-2.4,-1.95,-3.903168,-3.199168,-3.0
+indane,c1ccc2c(c1)CCC2,-1.46,-0.755,-2.983513,-2.556513,-1.7
+acenaphthalene,c1cc2cccc3c2c(c1)CC3,-3.15,-2.92,-6.077503,-5.425503,-3.51
+fluorene,c1ccc-2c(c1)Cc3c2cccc3,-3.35,-2.224,-6.042414,-5.179414,-4.29
+fluorobenzene,c1ccc(cc1)F,-0.8,0.216,-0.760165,-0.804165,-0.07
+trifluoromethylbenzene,c1ccc(cc1)C(F)(F)F,-0.25,1.156,-0.802933,-0.371933,-0.55
+chlorobenzene,c1ccc(cc1)Cl,-1.12,-0.636,-1.9846,-1.5736,-0.6
+"1,2-dichlorobenzene",c1ccc(c(c1)Cl)Cl,-1.36,-0.774,-1.913659,-1.626659,-0.64
+"1,3-dichlorobenzene",c1cc(cc(c1)Cl)Cl,-0.98,-0.175,-1.245914,-0.988914,0.01
+"1,4-dichlorobenzene",c1cc(ccc1Cl)Cl,-1.01,0.133,-0.918735,-0.642735,-0.1
+"1,2,3-trichlorobenzene",c1cc(c(c(c1)Cl)Cl)Cl,-1.24,-0.254,-1.063422,-0.862422,-0.38
+"1,2,4-trichlorobenzene",c1cc(c(cc1Cl)Cl)Cl,-1.12,0.19,-0.512829,-0.335829,-0.18
+"1,3,5-trichlorobenzene",c1c(cc(cc1Cl)Cl)Cl,-0.78,0.453,-0.142151,0.005849,0.45
+"1,2,3,4-tetrachlorobenzene",c1cc(c(c(c1Cl)Cl)Cl)Cl,-1.34,-0.053,-0.526689,-0.386689,-0.32
+"1,2,3,5-tetrachlorobenzene",c1c(cc(c(c1Cl)Cl)Cl)Cl,-1.62,0.798,0.566158,0.676158,-0.02
+"1,2,4,5-tetrachlorobenzene",c1c(c(cc(c1Cl)Cl)Cl)Cl,-1.34,-0.001,-0.296093,-0.183093,0.25
+1-chloro-2-methylbenzene,Cc1ccccc1Cl,-1.15,0.819,-0.843628,-0.477628,-0.51
+bromobenzene,c1ccc(cc1)Br,-1.46,-0.221,-1.772014,-1.362014,-0.37
+1-bromo-4-methylbenzene,Cc1ccc(cc1)Br,-1.39,-0.397,-1.902231,-1.436231,0.04
+iodobenzene,c1ccc(cc1)I,-1.75,-1.108,-2.61593,-2.18393,-0.34
+methoxybenzene (anisole),COc1ccccc1,-2.45,-1.832,-3.164107,-2.700107,-2.3
+ethoxybenzene,CCOc1ccccc1,-2.22,-1.778,-3.516554,-3.042554,-2.01
+benzaldehyde,c1ccc(cc1)C=O,-4.02,-3.495,-5.012035,-5.528035,-4.99
+4-methylbenzaldehyde,Cc1ccc(cc1)C=O,-4.27,-3.669,-4.95678,-5.53178,-4.9
+acetophenone,CC(=O)c1ccccc1,-4.58,-3.952,-5.023265,-5.531265,-5.07
+1-(4-methylphenyl)-ethanone,Cc1ccc(cc1)C(=O)C,-4.71,-4.372,-5.575777,-6.159777,-4.82
+methyl benzoate,COC(=O)c1ccccc1,-3.93,-3.39,-4.969481,-4.633481,-5.06
+ethylbenzoate,CCOC(=O)c1ccccc1,-3.64,-2.905,-4.897525,-4.570525,-4.68
+benzonitrile,c1ccc(cc1)C#N,-4.21,-3.891,-3.106342,-4.269342,-2.56
+2-methylbenzeneamine ,Cc1ccccc1N,-5.54,-4.923,-8.466931,-5.683931,-5.37
+p-toluidine,Cc1ccc(cc1)N,-5.58,-4.946,-8.797821,-5.885821,-5.56
+"2,6-dimethylbenzenamine",Cc1cccc(c1N)C,-5.21,-4.325,-7.699582,-5.098582,-4.87
+o-chloroaniline,c1ccc(c(c1)N)Cl,-4.91,-3.346,-7.12833,-4.81533,-4.96
+m-chloroaniline,c1cc(cc(c1)Cl)N,-5.82,-4.525,-8.047282,-5.337282,-5.37
+p-chloroaniline,c1cc(ccc1N)Cl,-5.91,-5.316,-8.390872,-5.701872,-5.28
+2-methoxybenzenamine,COc1ccccc1N,-6.12,-5.522,-8.239557,-6.194557,-6.53
+3-methyoxybenzenamine,COc1cccc(c1)N,-7.3,-6.857,-9.879963,-7.022963,-7.45
+4-methoxybenzenamine,COc1ccc(cc1)N,-7.49,-7.179,-10.728676,-8.034676,-6.92
+o-nitroaniline,c1ccc(c(c1)N)[N+](=O)[O-],-7.38,-5.941,-13.215649,-8.003649,-7.96
+m-nitroaniline,c1cc(cc(c1)[N+](=O)[O-])N,-8.85,-8.122,-14.679206,-8.304206,-8.24
+p-nitroaniline,c1cc(ccc1N)N(=O)=O,-10.28,-9.708,-15.961811,-9.094811,-10.38
+1-naphthylamine,c1ccc2c(c1)cccc2N,-7.28,-7.065,-10.765752,-7.667752,-7.76
+2-naphthalenamine,c1ccc2cc(ccc2c1)N,-7.47,-6.59,-10.751989,-7.564989,-7.87
+N-methylaniline,CNc1ccccc1,-4.69,-3.865,-7.39483,-6.89783,-5.74
+"N,N-dimethylaniline",CN(C)c1ccccc1,-3.45,-3.209,-6.404908,-5.889908,-4.7
+nitrobenzene,c1ccc(cc1)[N+](=O)[O-],-4.12,-3.652,-8.246628,-4.209628,-3.4
+1-methyl-2-nitrobenzene,Cc1ccccc1[N+](=O)[O-],-3.59,-2.552,-7.862814,-4.062814,-3.14
+1-methyl-3-nitrobenzene,Cc1cccc(c1)[N+](=O)[O-],-3.45,-3.558,-7.895675,-3.902675,-3.16
+benzamide,c1ccc(cc1)C(=O)N,-11.01,-10.137,-11.012615,-10.619615,-9.9
+phenol,c1ccc(cc1)O,-6.61,-4.436,-5.866446,-6.506446,-4.6
+2-methylphenol,Cc1ccccc1O,-5.88,-3.21,-4.818362,-5.368362,-5.0
+4-methylphenol,Cc1ccc(cc1)O,-6.14,-4.574,-6.277468,-6.975468,-5.36
+"2,3-dimethylphenol",Cc1cccc(c1C)O,-6.16,-3.248,-4.969983,-5.458983,-4.67
+"2,4-dimethylphenol",Cc1ccc(c(c1)C)O,-6.01,-2.799,-4.726848,-5.261848,-4.55
+"2,5-dimethylphenol",Cc1ccc(c(c1)O)C,-5.92,-2.949,-4.87214,-5.21014,-4.39
+"2,6-dimethylphenol",Cc1cccc(c1O)C,-5.26,-3.279,-5.282072,-5.624072,-4.09
+"3,4-dimethylphenol",Cc1ccc(cc1C)O,-6.51,-4.29,-6.227263,-6.746263,-5.33
+"3,5-dimethylphenol",Cc1cc(cc(c1)O)C,-6.27,-4.269,-5.985029,-6.404029,-5.12
+3-ethylphenol,CCc1cccc(c1)O,-6.26,-4.119,-5.929912,-6.366912,-5.02
+4-ethylphenol,CCc1ccc(cc1)O,-6.14,-4.271,-6.022436,-6.758436,-5.08
+4-propylphenol,CCCc1ccc(cc1)O,-5.91,-3.755,-5.719585,-6.340585,-5.5
+p-tert-butylphenol,CC(C)(C)c1ccc(cc1)O,-5.92,-4.048,-5.797119,-6.329119,-5.54
+2-fluorophenol,c1ccc(c(c1)O)F,-5.29,-1.711,-3.341232,-4.750232,-3.24
+4-fluorophenol,c1cc(ccc1O)F,-6.19,-3.852,-4.709354,-6.376354,-4.99
+2-chlorophenol,c1ccc(c(c1)O)Cl,-4.56,-1.636,-3.227076,-4.369076,-3.23
+3-chlorophenol,c1cc(cc(c1)Cl)O,-6.61,-3.649,-5.248178,-6.029178,-5.28
+4-chlorophenol,c1cc(ccc1O)Cl,-7.04,-4.508,-5.586318,-6.518318,-5.36
+4-chloro-3-methylphenol,Cc1cc(ccc1Cl)O,-6.79,-3.175,-4.80323,-5.51623,-4.9
+4-bromophenol,c1cc(ccc1O)Br,-7.13,-4.664,-5.81323,-7.13723,-5.47
+2-iodophenol,c1ccc(c(c1)O)I,-6.21,-5.952,-3.476129,-4.310129,-2.91
+2-methoxyphenol,COc1ccccc1O,-5.58,-3.212,-4.346368,-5.556368,-4.62
+3-methoxyphenol,COc1cccc(c1)O,-7.66,-5.953,-7.021162,-7.536162,-7.03
+3-hydroxybenzaldehyde,c1cc(cc(c1)O)C=O,-9.51,-6.897,-8.32199,-10.20299,-9.24
+4-hydroxybenzaldehyde,c1cc(ccc1C=O)O,-8.84,-8.354,-9.108632,-10.883632,-10.0
+3-hydroxybenzoic acid nitrile,c1cc(cc(c1)O)C#N,-9.66,-7.665,-6.848335,-9.607335,-6.99
+4-hydroxybenzoic acid nitrile,c1cc(ccc1C#N)O,-10.17,-8.53,-7.345161,-10.153161,-7.24
+2-nitrophenol,c1ccc(c(c1)[N+](=O)[O-])O,-4.58,-3.363,-9.271901,-7.469901,-5.34
+3-nitrophenol,c1cc(cc(c1)O)[N+](=O)[O-],-9.63,-7.845,-12.417929,-9.281929,-7.66
+4-nitrophenol,c1cc(ccc1[N+](=O)[O-])O,-10.65,-8.277,-12.583942,-9.065942,-8.22
+1-naphthalenol,c1ccc2c(c1)cccc2O,-7.68,-5.248,-7.56843,-7.40543,-7.51
+2-naphthalenol,c1ccc2cc(ccc2c1)O,-8.11,-6.332,-8.270623,-8.358623,-7.88
+benzyl alcohol,c1ccc(cc1)CO,-6.63,-4.142,-6.134863,-7.060863,-5.41
+benzeneethanol,c1ccc(cc1)CCO,-6.79,-4.251,-5.717755,-7.121755,-5.33
+3-phenylpropanol,c1ccc(cc1)CCCO,-6.93,-5.007,-6.894387,-8.186387,-5.5
+benzenthiol,c1ccc(cc1)S,-2.55,-0.562,-2.398532,-1.918532,-1.43
+thioanisole (methylthiobenzene),CSc1ccccc1,-2.73,-0.918,-2.642566,-3.189566,-1.21
+pyridine,c1ccncc1,-4.69,-3.172,-3.509491,-4.741491,-3.45
+2-methylpyridine,Cc1ccccn1,-4.64,-3.491,-4.275709,-5.679709,-3.41
+3-methylpyridine,Cc1cccnc1,-4.77,-2.888,-3.359878,-4.527878,-3.19
+4-methylpyridine,Cc1ccncc1,-4.94,-2.984,-3.377394,-4.630394,-3.41
+"2,3-dimethylpyridine",Cc1cccnc1C,-4.83,-3.799,-4.83771,-6.23271,-3.27
+"2,4-dimethylpyridine",Cc1ccnc(c1)C,-4.87,-2.889,-4.010675,-5.525675,-3.18
+"2,5-dimethylpyridine",Cc1ccc(nc1)C,-4.72,-3.198,-4.324522,-5.784522,-2.83
+"2,6-dimethylpyridine",Cc1cccc(n1)C,-4.6,-2.991,-4.459237,-6.165237,-3.36
+"3,4-dimethylpyridine",Cc1ccncc1C,-5.22,-2.842,-3.266512,-4.492512,-3.18
+"3,5-dimethylpyridine",Cc1cc(cnc1)C,-4.84,-3.03,-3.523056,-4.669056,-2.94
+2-ethylpyridine,CCc1ccccn1,-4.34,-2.942,-3.711192,-5.082192,-3.21
+3-ethylpyridine,CCc1cccnc1,-4.6,-3.233,-3.673438,-4.804438,-2.96
+4-ethylpyridine,CCc1ccncc1,-4.73,-3.205,-3.853877,-5.117877,-2.87
+2-chloropyridine,c1ccnc(c1)Cl,-4.39,-3.275,-3.516268,-4.899268,-3.36
+3-chloropyridine,c1cc(cnc1)Cl,-4.01,-1.649,-1.797445,-2.710445,-2.5
+3-pyridinecarbonitrile,c1cc(cnc1)C#N,-6.75,-5.097,-3.862761,-6.093761,-4.63
+4-pyridinecarbonitirle,c1cnccc1C#N,-6.03,-4.608,-3.508075,-5.739075,-5.01
+3-pyridinecarboxaldehyde,c1cc(cnc1)C=O,-7.11,-5.034,-5.803332,-7.675332,-7.64
+4-pyridinecarboxaldehyde,c1cnccc1C=O,-7.01,-4.828,-5.442376,-7.307376,-7.31
+1-(3-pyridinyl)ethanone,CC(=O)c1cccnc1,-8.26,-5.474,-5.952373,-8.034373,-7.1
+1-(4-pyridinyl)ethanone,CC(=O)c1ccncc1,-7.62,-5.373,-5.556081,-7.342081,-7.63
+quinoline,c1ccc2c(c1)cccn2,-5.73,-3.93,-5.220405,-5.533405,-4.87
+methylpyrazine,Cc1cnccn1,-5.51,-4.143,-4.410555,-6.312555,-6.1
+ethylpyrazine,CCc1cnccn1,-5.46,-3.919,-4.26172,-6.06472,-5.68
+2-isobutylpyrazine,CC(C)Cc1cnccn1,-5.05,-3.373,-3.787355,-5.565355,-5.1
+"3,3-dimethylbutan-2-one",CC(=O)C(C)(C)C,-3.11,-2.495,-2.353962,-3.522962,-2.91
+"2,4-dimethyl-3-pentanone",CC(C)C(=O)C(C)C,-2.74,-1.145,-1.048465,-2.249465,-2.47
+1-cylcopropylethanone,CC(=O)C1CC1,-4.61,-3.308,-2.988869,-4.111869,-3.74
+methyl cyclohexyl ketone,CC(=O)C1CCCCC1,-3.9,-3.103,-2.700108,-3.900108,-3.9
+dimethyl sulfide,CSC,-1.61,0.778,0.778067,-1.565933,0.26
+(methylthio)ethane ,CCSC,-1.5,0.88,0.832925,-1.511075,-0.3
+dimethyl sulfoxide,CS(=O)C,-10.11,-11.687,-13.346334,-10.360334,-8.32
+4'-methoxyacetophenone,CC(=O)c1ccc(cc1)OC,-4.41,-6.523,-7.064988,-7.724988,-6.29
+anthracene,c1ccc2cc3ccccc3cc2c1,-3.96,-3.039,-5.373811,-4.396811,-5.39
+phenanthrene,c1ccc2c(c1)ccc3c2cccc3,-3.89,-2.733,-5.792587,-4.774587,-5.15
+pyrene,c1cc2ccc3cccc4c3c2c(c1)cc4,-4.53,-3.439,-7.629445,-6.562445,-6.62
+aniline,c1ccc(cc1)N,-5.49,-5.3,-8.346004,-5.427004,-5.92
+methanethiol,CS,-1.24,0.73,0.323,-2.238,-0.2
+methane,C,1.99,2.198,2.205323,2.205323,2.6
+ethane,CC,1.83,2.639,2.666757,2.666757,2.58
+propane,CCC,1.96,2.713,2.741474,2.741474,2.4
+butane,CCCC,2.07,2.51,2.552917,2.552917,3.1
+isobutane,CC(C)C,2.32,3.156,3.171383,3.171383,2.7
+pentane,CCCCC,2.32,3.224,3.291052,3.291052,2.6
+2-methylbutane,CCC(C)C,2.39,2.303,2.331628,2.331628,2.52
+"2,2-dimethylpropane",CC(C)(C)C,2.51,3.451,3.475298,3.475298,2.6
+hexane,CCCCCC,2.48,3.339,3.406526,3.406526,3.05
+2-methylpentane,CCCC(C)C,2.51,3.26,3.307625,3.307625,2.78
+3-methylpentane,CCC(C)CC,2.51,2.822,2.929098,2.929098,2.72
+"2,2-dimethylbutane",CCC(C)(C)C,2.51,3.332,3.364157,3.364157,2.53
+"2,3-dimethylbutane",CC(C)C(C)C,2.35,2.814,2.864364,2.864364,2.69
+heptane,CCCCCCC,2.67,3.571,3.639279,3.639279,3.2
+2-methylhexane,CCCCC(C)C,2.93,3.328,3.374676,3.374676,3.0
+3-methylhexane,CCC[C@H](C)CC,2.71,4.367,4.474398,4.474398,2.76
+"2,2-dimethylpentane",CCCC(C)(C)C,2.88,3.188,3.226069,3.226069,2.9
+"2,3-dimethylpentane",CC[C@@H](C)C(C)C,2.52,3.609,3.666833,3.666833,2.66
+"2,4-dimethylpentane",CC(C)CC(C)C,2.84,3.061,3.088803,3.088803,2.89
+"3,3-dimethylpentane",CCC(C)(C)CC,2.56,3.071,3.105881,3.105881,2.53
+octane,CCCCCCCC,2.88,3.525,3.671001,3.671001,3.13
+3-methylheptane,CCCC[C@@H](C)CC,2.97,3.381,3.387049,3.387049,3.29
+"2,2,4-trimethylpentane",CC(C)CC(C)(C)C,2.89,3.495,3.536914,3.536914,2.93
+"2,3,4-trimethylpentane",CC(C)C(C)C(C)C,2.56,2.412,2.476163,2.476163,2.86
+nonane,CCCCCCCCC,3.14,4.067,4.220798,4.220798,3.32
+"2,2,5-trimethylhexane",CC(C)CCC(C)(C)C,2.93,3.833,3.888526,3.888526,2.86
+decane,CCCCCCCCCC,3.16,3.614,3.575156,3.575156,3.43
+cyclopropane,C1CC1,0.75,2.031,1.97585,1.97585,2.64
+cyclopentane,C1CCCC1,1.2,2.488,2.530066,2.530066,1.53
+methylcyclopentane,CC1CCCC1,1.6,2.165,2.210799,2.210799,2.12
+proplycyclopentane,CCCC1CCCC1,2.13,2.615,2.723097,2.723097,2.15
+pentylcyclopentane,CCCCCC1CCCC1,2.55,2.225,2.306735,2.306735,2.39
+cyclohexane,C1CCCCC1,1.23,1.367,1.386087,1.386087,1.67
+methylcyclohexane,CC1CCCCC1,1.7,2.552,2.577664,2.577664,1.82
+"1,2-dimethylcyclohexane",C[C@@H]1CCCC[C@@H]1C,1.58,1.562,1.620833,1.620833,2.05
+"1,4-dimethylcyclohexane",CC1CCC(CC1)C,2.11,3.619,3.65515,3.65515,2.05
+ethylene,C=C,1.28,2.225,2.15643,2.15643,2.36
+propene,CC=C,1.32,1.899,1.796321,1.796321,2.44
+1-butene,CCC=C,1.38,2.733,2.578534,2.578534,2.48
+1-pentene,CCCC=C,1.68,2.316,2.202202,2.202202,2.44
+2-pentene,CC/C=C\C,1.31,2.183,1.938946,1.938946,2.55
+3-methyl-1-butene,CC(C)C=C,1.83,2.891,2.737322,2.737322,2.8
+2-methyl-2-butene,CC=C(C)C,1.31,1.8,1.224613,1.224613,2.28
+1-hexene,CCCCC=C,1.58,3.502,3.397094,3.397094,2.59
+2-methyl-1-pentene,CCCC(=C)C,1.47,2.14,1.956615,1.956615,2.75
+1-heptene,CCCCCC=C,1.66,2.621,2.48848,2.48848,2.97
+2-heptene,CCCC/C=C/C,1.68,3.505,3.215335,3.215335,2.83
+1-octene,CCCCCCC=C,1.92,3.285,3.201247,3.201247,2.77
+1-nonene,CCCCCCCC=C,2.06,3.399,3.384826,3.384826,2.91
+"1,3-butadiene",C=CC=C,0.61,1.886,1.429461,1.429461,1.9
+"2-methyl-1,3-butadiene",CC(=C)C=C,0.68,1.895,1.291709,1.291709,1.81
+"2,3-dimethyl-1,3-butadiene",CC(=C)C(=C)C,0.4,2.33,1.643717,1.643717,1.69
+"1,4-pentadiene",C=CCC=C,0.93,2.156,1.729352,1.729352,2.18
+"1,5-hexadiene",C=CCCC=C,1.01,3.183,2.94263,2.94263,2.44
+cyclopentene,C1CC=CC1,0.56,1.512,1.014075,1.014075,1.38
+cyclohexene,C1CCC=CC1,0.37,1.822,1.445826,1.445826,1.14
+1-methylcyclohexene,CC1=CCCCC1,0.67,0.787,0.08739,0.08739,1.33
+"1,3,5-cycloheptatriene",C1C=CC=CC=C1,-1.0,-0.045,-1.218809,-1.218809,0.15
+propyne,CC#C,-0.48,1.466,-0.013866,-0.013866,0.2
+1-butyne,CCC#C,-0.16,2.083,0.453929,0.453929,0.51
+1-pentyne,CCCC#C,0.01,2.13,0.464354,0.464354,0.45
+1-hexyne,CCCCC#C,0.29,1.831,0.151983,0.151983,0.79
+1-heptyne,CCCCCC#C,0.6,2.296,0.785847,0.785847,0.84
+1-octyne,CCCCCCC#C,0.71,2.61,1.189054,1.189054,1.12
+carbon tetrafluoride,C(F)(F)(F)F,3.12,3.26,3.229122,3.229122,2.42
+"1,1-dichloroethene",C=C(Cl)Cl,0.25,1.309,0.99268,0.99268,1.24
+"(Z) 1,2-dichloroethene",C(=C\Cl)\Cl,-1.17,0.352,0.263134,0.263134,0.31
+"(E) 1,2-dichloroethene",C(=C/Cl)\Cl,-0.78,1.616,1.299684,1.299684,1.2
+trichloroethene,C(=C(Cl)Cl)Cl,-0.44,1.091,1.092533,1.092533,0.99
+tetrachloroethene,C(=C(Cl)Cl)(Cl)Cl,0.1,1.482,1.651597,1.651597,1.41
+methyl iodide,CI,-0.89,-0.158,-0.489148,-0.489148,0.03
+iodoethane,CCI,-0.74,-0.135,-0.462601,-0.462601,-0.1
+1-iodopropane,CCCI,-0.53,0.323,-0.031517,-0.031517,0.0
+1-iodobutane,CCCCI,-0.25,0.507,0.265322,0.265322,0.58
+1-iodopentane,CCCCCI,-0.14,1.05,0.76422,0.76422,0.66
+1-iodohexane,CCCCCCI,0.08,1.285,0.891933,0.891933,0.66
+1-iodoheptane,CCCCCCCI,0.27,0.985,0.858317,0.858317,1.19
+ethoxy ethane,CCOCC,-1.6,-1.419,-1.608885,-1.608885,-0.7
+di-n-propyl ether,CCCOCCC,-1.16,-0.861,-1.095972,-1.095972,0.21
+diisopropyl ether,CC(C)OC(C)C,-0.53,-0.58,-1.328446,-1.328446,-0.11
+n-butyl ether,CCCCOCCCC,-0.83,-0.529,-0.703036,-0.703036,0.59
+tetrahydrofuran,C1CCOC1,-3.48,-2.313,-1.960513,-1.960513,-2.07
+2-methyltetrahydrofuran,C[C@H]1CCCO1,-3.3,-2.379,-2.584607,-2.584607,-1.95
+"2,5-dimethyltetrahydrofuran",C[C@H]1CC[C@@H](O1)C,-2.92,-1.862,-2.478939,-2.478939,-1.89
+tetrahydro-2H-pyran,C1CCOCC1,-3.12,-3.412,-2.938206,-2.938206,-1.78
+"1,4-dioxane",C1COCCO1,-5.06,-4.919,-5.443091,-5.443091,-4.35
+methyl formate,COC=O,-2.78,-3.109,-4.316059,-4.316059,-3.17
+ethyl formate,CCOC=O,-2.56,-2.467,-3.843513,-3.843513,-2.99
+propyl formate,CCCOC=O,-2.48,-2.883,-4.17114,-4.17114,-3.5
+1-methylethyl formate,CC(C)OC=O,-2.02,-2.607,-4.280929,-4.280929,-2.64
+2-methylpropyl formate,CC(C)COC=O,-2.22,-2.346,-3.914765,-3.914765,-3.21
+1-butanol-3-methyl formate,CC(C)CCOC=O,-2.13,-1.986,-3.349372,-3.349372,-3.39
+methyl acetate,CC(=O)OC,-3.14,-3.3,-3.930971,-3.930971,-3.73
+ethyl acetate,CCOC(=O)C,-2.95,-3.411,-4.626031,-4.626031,-3.23
+n-propyl acetate,CCCOC(=O)C,-2.8,-2.774,-3.652174,-3.652174,-3.33
+1-methylethyl acetate,CC(C)OC(=O)C,-2.65,-2.446,-4.04177,-4.04177,-2.92
+butyl acetate,CCCCOC(=O)C,-2.65,-2.769,-3.890943,-3.890943,-3.17
+isobutyl acetate,CC(C)COC(=O)C,-2.36,-2.657,-3.725607,-3.725607,-2.8
+pentyl acetate,CCCCCOC(=O)C,-2.51,-1.988,-2.852707,-2.852707,-2.83
+1-butanol-3-methyl acetate,CC(C)CCOC(=O)C,-2.21,-2.422,-3.373221,-3.373221,-3.05
+hexyl acetate,CCCCCCOC(=O)C,-2.26,-1.714,-2.653386,-2.653386,-2.97
+methyl propionate,CCC(=O)OC,-2.93,-3.098,-3.852487,-3.852487,-3.83
+ethyl propionate,CCC(=O)OCC,-2.69,-2.503,-3.520361,-3.520361,-3.39
+propyl propionate,CCCOC(=O)CC,-2.44,-2.35,-3.482566,-3.482566,-2.95
+amyl propionate,CCCCCOC(=O)CC,-2.11,-0.775,-1.983464,-1.983464,-3.36
+methyl butyrate,CCCC(=O)OC,-2.84,-2.602,-3.530292,-3.530292,-3.32
+ethyl butyrate,CCCC(=O)OCC,-2.5,-2.073,-3.220732,-3.220732,-3.04
+n-propyl butanoate,CCCC(=O)OCCC,-2.28,-2.16,-3.428146,-3.428146,-2.88
+methyl pentanoate,CCCCC(=O)OC,-2.56,-2.794,-3.599075,-3.599075,-3.51
+ethyl pentanoate,CCCCC(=O)OCC,-2.5,-2.069,-3.432528,-3.432528,-3.09
+methyl hexanoate,CCCCCC(=O)OC,-2.5,-2.253,-3.053835,-3.053835,-3.02
+ethyl hexanoate,CCCCCC(=O)OCC,-1.69,-1.445,-2.744753,-2.744753,-2.8
+isobutyl isobutanoate,CC(C)COC(=O)C(C)C,-3.89,-1.157,-2.442469,-2.442469,-2.55
+N-methyl-methanamine,CNC,-4.3,-2.447,-4.227415,-4.227415,-3.11
+N-ethyl-ethanamine,CCNCC,-4.08,-1.671,-4.000467,-4.000467,-2.72
+N-propyl-1-propanamine,CCCNCCC,-3.66,-1.149,-3.236564,-3.236564,-2.26
+N-(1-methylethyl)-2-propanamine,CC(C)NC(C)C,-3.22,-0.966,-3.725321,-3.725321,-1.97
+N-butyl-1-butanamine,CCCCNCCCC,-3.25,-0.849,-2.841424,-2.841424,-1.63
+trimethylamine,CN(C)C,-3.2,-1.77,-2.140169,-2.140169,-2.32
+triethylamine,CCN(CC)CC,-3.22,-1.299,-2.517381,-2.517381,-1.83
+N-butylacetamide,CCCCNC(=O)C,-9.31,-8.097,-7.929409,-7.929409,
+"N,N-dimethylformamide",CN(C)C=O,-7.8,-7.705,-8.482093,-8.482093,-6.86
+1-methylpiperidine,CN1CCCCC1,-3.89,-3.554,-4.347399,-4.347399,-3.21
+N-acetylpiperidine ,CC(=O)N1CCCCC1,-9.81,-8.018,-8.541966,-8.541966,
+morpholine,C1COCCN1,-7.17,-6.398,-7.820144,-7.820144,-6.28
+4-methylmorpholine,CN1CCOCC1,-6.33,-6.401,-6.765168,-6.765168,-5.87
+thiophene,c1ccsc1,-1.42,-0.139,-1.593448,-1.593448,-0.6
+2-methylthiophene,Cc1cccs1,-1.38,-0.023,-1.584889,-1.584889,-0.22
+dimethyl ether,COC,-1.91,-2.192,-1.363178,-1.363178,-0.85
+methoxyethane,CCOC,-2.1,-1.645,-1.273029,-1.273029,-0.82
+2-methoxy-2-methylpropane,CC(C)(C)OC,-2.21,-0.907,-1.323819,-1.323819,-0.68
+methyl trimethylacetate,CC(C)(C)C(=O)OC,-2.4,-2.493,-3.762028,-3.762028,-2.99
+cyclopropyl CO2Me (acetate),COC(=O)C1CC1,-4.11,-3.602,-4.827783,-4.827783,-4.49
+cyclohexyl CO2Me (acetate),COC(=O)C1CCCCC1,-3.3,-2.533,-3.421037,-3.421037,-4.29
+1-methylpiperidine,CN1CCCCC1,-3.78,-3.019,-3.497194,-3.497194,-3.21
+acetamide,CC(=O)N,-9.71,-10.456,-10.662683,-10.662683,-8.62
+"N,N-dimethylacetamide",CN(C)C(C)=O,-8.55,-7.728,-8.36512,-8.36512,
+N-methylacetamide,CC(=O)NC,-10.08,-9.765,-10.171187,-10.171187,-8.39
