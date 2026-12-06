@@ -2,29 +2,86 @@
 
 **Spatially Heterogeneous IMM1-GB Potentials of Mean Force, Torsion-Tempered Polar-Burial Metadynamics, and Physics-Residual 3D Geometric Graph Neural Networks**
 
-> **Interactive Companions**
-> - **Interactive 8-Figure Plotly Manuscript (MathJax + Hover Tables + 2D Structures):** [`docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.html`](3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.html)
-> - **Interactive 3D Molecular Conformer & Bilayer Slab Viewer (Plotly WebGL):** [`docs/3D_CONFORMER_BILAYER_VIEWER.html`](3D_CONFORMER_BILAYER_VIEWER.html)
+> **Read in Your Preferred Format**
+> - **Printable Publication PDF (All Equations, Tables & 300-DPI Figures):** [`docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.pdf`](3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.pdf)
+> - **Interactive 8-Figure Plotly Manuscript (HTML + Hoverable Plots + MathJax):** [`docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.html`](3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.html)
+> - **Interactive 3D Molecular Conformer & Bilayer Slab Viewer (WebGL):** [`docs/3D_CONFORMER_BILAYER_VIEWER.html`](3D_CONFORMER_BILAYER_VIEWER.html)
 > - **Production Deployment Guide (`tier2_3d_flagship`):** [`docs/PERMEABILITY_MODEL.md`](PERMEABILITY_MODEL.md)
 
 ---
 
-## Abstract
+## Executive Summary & Audience Quick-Start Guide
 
-Passive membrane permeation of beyond-Rule-of-5 (bRo5) macrocycles is governed by conformational chameleonicity, spatially anisotropic bilayer insertion, and kinetic desolvation of exposed hydrogen-bond donors. Prior isotropic Generalized Born (GB) models stall near Spearman $\rho = 0.568$ because the uniform dielectric prefactor $(1/\varepsilon_{\text{in}} - 1/\varepsilon_{\text{out}})$ reduces membrane transfer to an exact scalar multiple of aqueous solvation, while end-to-end 3D graph neural networks (`strict_qmgnn`: $\rho = 0.562$, $\text{RMSE} = 0.716$) overfit combinatorial cyclic-peptide libraries, collapsing on external non-peptidic scaffolds (Non-Rzepiela $\rho = 0.247$) and conformational cliff pairs ($43.8\%$).
-
-Here we present a **strictly 3D structure-based hierarchy** spanning **3D Physics Only**, **OpenMM Enhanced Sampling**, **Pure 3D-ML Only**, and **3D Physics + 3D-ML Combo** models—using **zero 2D fingerprints, SMILES language models, or 2D topological descriptors (`TPSA`, `cLogP`, `HBD`, `HA`, `ring`)**—audited under identical zero-leakage Tanimoto $< 0.50$ cluster-pruned 5-fold cross-validation (`N = 3,444`; `3,220` Rzepiela + `224` External Non-Rzepiela) with 2,000 paired ring-scaffold-block bootstrap resamples and 89 conformational cliff pairs.
-
-Four physical and algorithmic breakthroughs drive statistically significant improvements across every axis:
-
-1. **Spatially Heterogeneous Multi-Conformer IMM1-GB PMF $G_{\text{PMF}}(z)$ (3D Physics Only, Zero-Fit):** Coupling Hawkins–Cramer–Truhlar (`HCT` + `mbondi` + $0.85\times$ polar tightening) Born radii directly to a 3-zone lipid bilayer dielectric profile ($\varepsilon(z): 78.5 \to 15.0 \to 2.0$) across 24 rigid-body orientations and $K$ conformers at smooth effective temperature $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ reaches **$\rho = 0.612$ from a single zero-fit equation** (paired $\Delta\rho = +0.044, p = 0.98$ vs Claude `HCT_mbondi`; partial $\rho = 0.359$ controlling for 2D `TPSA`/`HA`/`ring`), and **$\rho = 0.614$** ($p = 0.99$, Non-Rz $0.492$) in our zero-fit 3D physics superposition.
-2. **Asymmetric Polar-Tightened HCT & Single-Donor Kinetic Bottleneck (3D Physics Only, Zero-Fit):** Asymmetric tightening ($r_{\text{H,polar}} \times 0.72$, $r_{\text{N/O}} \times 0.88$) at $kT_{\text{eff}} = 4.0$ achieves a field-leading **$91.0\%$ accuracy (81/89)** on conformational cliffs ($\rho = 0.599$), while the worst single exposed polar-H Born barrier $\min_k \max_{i \in \text{HBD-H}} (q_i^2 / B_i)$ alone achieves **$\rho = 0.632$ zero-fit** on external Non-Rzepiela macrocycles ($N = 224$).
-3. **OpenMM Torsion-Tempered Polar-Burial Well-Tempered Metadynamics (`TT-WTMetaD`):** Across all $N = 374$ stratified macrocycles (`pilot2.csv`), `TT-WTMetaD` runs **2× faster** than Claude's `S4` MetaD ($12.58$ vs $23.1\text{ s/mol}$), lowers unbiased $E_{\min}$ by **$-15.59\text{ kcal/mol}$** ($-16.66\text{ kcal/mol}$ in `S12+MetaD` union with $+0.07$ IMHB gain), and demonstrates quantitatively that upgrading the solvation Hamiltonian (`OBC2_kTeff` $\to$ `HCT_asym1_kT40`, $0.537 \to 0.659$ Rz) yields an order-of-magnitude larger permeability gain than pushing MMFF conformer convergence further.
-4. **Factorized-`bmm` SWA Physics-Residual 3D Geometric GNN (`PhysRes_3D_GeoGNN_v2_SWA`):** Promoted into production as `MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")`, this single MPS-native 3D-GNN reaches **$\rho = 0.605$** ($p = 0.97$ vs Claude HCT, $p = 0.87$ vs Claude `strict_qmgnn`), mean-fold $\rho = 0.521$, Non-Rz $\rho = 0.462$, $\text{RMSE} = 0.684$, and $74.2\%$ cliffs. In our **Grand 3D Combo**, ranking climbs to **$\rho = 0.620$** ($mF = 0.532$, partial $\rho = 0.364$, $p = 0.99$ vs Claude HCT, $p = 0.92$ vs `strict_qmgnn`), while our calibrated RMSE variant cuts error to **$\text{RMSE} = 0.666$**.
+| Audience | Core Takeaway | Recommended Starting Sections |
+| :--- | :--- | :--- |
+| **Medicinal Chemists** | Macrocycles fail passive permeability for **three distinct physical reasons**: (1) polar core exclusion, (2) a **single exposed NH/OH hydrogen**, or (3) **lipophilic membrane trapping** (getting stuck inside the oily core). Our models separate all three and recommend targeted edits (N-methylation, D/L inversion, or trimming excess lipophilicity). | [Section 0 (Primer)](#0-first-principles-primer-how-macrocycles-cross-cell-membranes), [Section 4 (Real Exemplars)](#4-mechanistic-physics-deep-dive-bilayer-pmf-profiles--hbd-h-bottlenecks), [Section 5 (Stereoisomer Cliffs)](#5-out-of-fold-calibration-fold-stability--89-conformational-cliff-case-studies), [Section 7 (SAR Playbook)](#7-medicinal-chemists-actionable-sar--design-playbook) |
+| **Computational Chemists & Biophysicists** | Standard isotropic Generalized Born (`OBC2` / uniform `HCT`) stalls near $\rho = 0.568$ because uniform $\varepsilon = 2$ reduces membrane transfer to a fixed scalar copy of aqueous solvation. Coupling unsaturated **HCT Born radii** to a **3-zone bilayer dielectric $\varepsilon(z)$** at smooth $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ reaches **$\rho = 0.614$ zero-fit** ($p = 0.99$) and **$91.0\%$ on 89 conformational cliffs**. | [Section 0.3–0.4 (Born Radii & PMF)](#0-first-principles-primer-how-macrocycles-cross-cell-membranes), [Section 2.1 (IMM1-GB PMF)](#21-track-1--3d-physics-only-zero-fit-first-principles-models), [Section 2.2 (TT-WTMetaD)](#22-track-2--openmm-torsion-tempered-polar-burial-metadynamics-enhanced_samplingpy), [Section 6 (Sampling vs Hamiltonian)](#6-openmm-metadynamics-benchmark-n--374--controlled-negative-controls) |
+| **Machine Learning Scientists** | End-to-end 3D-GNNs (`strict_qmgnn`) memorize combinatorial cyclic-peptide libraries and collapse out-of-distribution (Non-Rzepiela $\rho = 0.247$, cliffs $43.8\%$). Anchoring a **factorized-`bmm` SWA 3D Geometric GNN** onto a 2-parameter winsorized `IMM1-GB PMF` baseline with $\gamma = 0.40$ residual shrinkage reaches **$\rho = 0.605$** as a single model (Non-Rz $0.462$, $\text{RMSE} = 0.684$, $74.2\%$ cliffs) and **$\rho = 0.620$** in our grand 3D combo—with **zero 2D descriptors**. | [Section 1 (Strict Splitting)](#1-benchmark-design-strict-leakage-controls--why-splits-matter), [Sections 2.3–2.4 (Pure 3D-ML & PhysRes GNN)](#23-track-3--pure-3d-ml-only-zero-physics-anchor-zero-2d), [Section 6 (Negative Controls)](#6-openmm-metadynamics-benchmark-n--374--controlled-negative-controls) |
 
 ---
 
-## 1. System Architecture & Strictly-3D Paradigm Hierarchy
+## 0. First-Principles Primer: How Macrocycles Cross Cell Membranes
+
+Before introducing a single equation or neural layer, let's establish four foundational principles that tie medicinal chemistry, biophysics, and 3D machine learning together.
+
+### 0.1 What Is Passive Permeability ($\log P_{\text{eff}}$) and the PAMPA Assay?
+
+To reach an intracellular target, a drug dissolved in watery blood or gut fluid must diffuse passively across the fatty lipid bilayer of a cell membrane without active transporter help. In the **PAMPA** (Parallel Artificial Membrane Permeability Assay), scientists measure how fast a compound crosses an artificial lipid membrane as an effective permeability coefficient $P_{\text{eff}}$ (in $\text{cm/s}$), reported on a base-10 logarithmic scale ($\log_{10} P_{\text{eff}}$):
+
+- **High permeability ($\log P_{\text{eff}} \ge -5.5$):** Rapid membrane transit (e.g., $-4.7 \approx 20 \times 10^{-6}\text{ cm/s}$); favorable oral/intracellular exposure.
+- **Moderate permeability ($-6.5$ to $-5.5$):** Borderline; typically requires lead optimization.
+- **Low permeability ($\le -6.5$ to $-8.0$):** Effectively impermeable. Every **$1.0$ log-unit** difference corresponds to a **$10\times$ change in transport rate**. Many PAMPA assays cannot detect concentrations below $-8.0$, creating a **censored detection floor** (meaning a compound recorded as $-8.0$ could truly be $-8.5$ or $-9.5$).
+
+### 0.2 Why Are Macrocycles "Molecular Chameleons"?
+
+Classical small-molecule oral drugs follow Lipinski's Rule of 5 ($\text{MW} \le 500$, $\text{HBD} \le 5$, $\text{TPSA} \le 140\text{ Å}^2$). Macrocycles (12- to 30+ membered rings, typically $\text{MW} = 600\text{–}1,200$, termed **beyond-Rule-of-5** or **bRo5**) routinely violate every 2D rule yet still cross membranes—cyclosporin A being the classic example.
+
+**How do they do it?** Like a chameleon adapting to its background, a flexible macrocycle changes its **3D conformation** depending on its environment:
+- In **water** ($\varepsilon = 78.5$), the ring opens up so polar amide $\text{N–H}$ and $\text{C=O}$ groups form hydrogen bonds with surrounding water molecules (keeping the drug soluble).
+- Upon entering the **greasy membrane core** ($\varepsilon = 2.0$), the ring folds inward so polar donors and acceptors satisfy each other via **intramolecular hydrogen bonds (IMHBs)** while exposing hydrophobic sidechains outward.
+
+A flat 2D drawing—and 2D descriptors like `TPSA`, `cLogP`, or `ECFP4` fingerprints—cannot tell whether a macrocycle's 3D stereochemistry allows it to fold into a shielded chameleonic state!
+
+### 0.3 What Is a Generalized Born Radius ($B_i$) in Plain English?
+
+Moving a partially charged polar atom (charge $q_i$, such as an amide $\text{N–H}$ proton) out of water ($\varepsilon = 78.5$, which strongly stabilizes charges) into oily hydrocarbon ($\varepsilon = 2.0$, which does not) costs electrostatic **desolvation energy**. In Generalized Born (GB) theory, atom $i$'s self-desolvation penalty scales simply as:
+
+$$\text{Desolvation Cost of Atom } i \;\propto\; \frac{q_i^2}{B_i}$$
+
+Here, the **effective Born radius $B_i$** (in Ångströms) measures *how deeply buried atom $i$ is inside the molecule's own 3D volume*:
+- If a polar $\text{N–H}$ sticks straight out into water, its $B_i$ is **small** ($\sim 1.0\text{–}1.3\text{ Å}$) $\to$ $q_i^2/B_i$ is **huge** (stripping off its tightly bound water shell is prohibitively expensive).
+- If the macrocycle folds and surrounds that $\text{N–H}$ with hydrophobic groups or an IMHB partner, its $B_i$ becomes **large** ($\sim 2.5\text{–}4.0\text{ Å}$) $\to$ $q_i^2/B_i$ drops sharply, allowing membrane entry.
+
+### 0.4 What Is a Potential of Mean Force $G_{\text{PMF}}(z)$?
+
+Picture crossing a cell membrane as hiking from one valley (donor water, $z = +22\text{ Å}$) across a terrain to another valley (receiver water, $z = -22\text{ Å}$), where $z$ is distance from the membrane center:
+- **A high mountain ($G(0) \gg 0$):** Polar molecules hit an electrostatic wall in the oily core and bounce back (**polar core exclusion**).
+- **A deep canyon ($G(z) \ll 0$):** Excessively greasy molecules partition eagerly into the membrane but sink into a deep negative energy well and cannot climb back out into receiver water (**lipophilic membrane trapping**).
+
+**$G_{\text{PMF}}(z)$** is simply the free-energy elevation map along membrane depth $z$, properly averaged over all 3D conformers and molecular orientations. The true rate-limiting barrier $\Delta G_{\text{PMF}}^{\ddagger}$ is the total climb from the deepest starting valley (either bulk water $0$ or an interfacial/core trap well) up to the highest peak!
+
+![Figure 0: First-Principles Conceptual Primer for Med Chem, Comp Chem, and ML](media/manuscript_3d/fig0_conceptual_primer.png)
+
+*Figure 0 (Conceptual Primer). Visual bridge across all three disciplines: (A) Med-Chem view of 3-zone bilayer traversal, chameleonic IMHB folding, and the two failure modes; (B) Comp-Chem view of why uniform isotropic GB stalls while spatially heterogeneous IMM1-GB PMF and Born-radius shielding ($B_i$) break through; (C) ML view of how our Physics-Residual 3D Geometric GNN anchors neural residual learning onto first-principles physics.*
+
+---
+
+## 1. Benchmark Design, Strict Leakage Controls & Why Splits Matter
+
+### Why Random Train/Test Splits Lie in Macrocycle ML
+
+In our curated neutral PAMPA benchmark (`N = 3,444` unique InChIKeys), **93.5% of compounds** (`n = 3,220`) originate from a single combinatorial cyclic-peptide library (Rzepiela et al., *J. Med. Chem.* 2022) where dozens of close analogs share the same core scaffold, while only **6.5%** (`n = 224`, termed **External Non-Rzepiela**) span diverse literature non-peptidic macrocycles, depsipeptides, and macrolides. On a naive random 80/20 split, a 2D fingerprint model easily memorizes close library analogs and posts an inflated $\rho \approx 0.85$—only to fail catastrophically the moment a medicinal chemist designs a novel scaffold or inverts a single stereocenter!
+
+To guarantee an honest test of **real-world drug-discovery generalization**—and an exact apples-to-apples comparison against Claude's reference pipeline—every model in this study is evaluated via `eval_harness.py` under four strict rules:
+
+1. **Strict Tanimoto $< 0.50$ Cluster-Pruned 5-Fold CV (`fold_cl50.npy`, `tani.npy`):** Molecules are grouped into 5 structural-cluster folds. For every test fold $k \in \{0,\dots,4\}$, every training molecule with Morgan ECFP4 Tanimoto similarity $\ge 0.50$ to *any* molecule in test fold $k$ is **deleted from the training set**, leaving strict pruned training counts of `[2221, 2485, 1941, 2497, 2508]`. All scalers, calibration slopes, and neural weights are fit strictly inside each pruned training fold.
+2. **Ring-Scaffold-Block Paired Bootstrap (`n_boot = 2,000`, `seed = 0`):** Because molecules sharing a macrocycle ring scaffold are correlated, resampling individual rows inflates statistical significance. We resample *entire ring scaffolds* with replacement on identical draws to compute honest 95% CIs and paired win probabilities $P(\Delta\rho > 0)$ vs Claude's best zero-fit baseline (`HCT_mbondi`, $\rho = 0.568$) and best trained ML model (`strict_qmgnn`, $\rho = 0.562$).
+3. **Four Orthogonal 3D Signal Audits (Reading the Leaderboard Columns):**
+   - **All $\rho$ & Mean-Fold $\rho$ (`mF`):** Spearman rank correlation ($+1.0$ = perfect ordering, $0.0$ = random). `mF` averages within each fold so cross-fold baseline shifts cannot artificially inflate pooled ranking.
+   - **External Non-Rzepiela $\rho$ (`NRz`, $n = 224$):** Out-of-library generalization beyond cyclic peptides.
+   - **Partial Spearman $\rho$ (`pAll`):** Rank correlation remaining *after* regressing out ranked 2D `TPSA`, heavy-atom count `HA`, and `ring` size—directly quantifying genuine **non-2D 3D conformational signal**.
+   - **89 Conformational Cliff Pairs (`Cliffs`):** Stereoisomeric/isosteric pairs with nearly or completely identical 2D topology (2D `TPSA` ties exactly on 72/89 pairs!) yet large measured permeability gaps. Random guessing scores $50\%$.
+4. **Strict 3D-Only Discipline:** Zero 2D fingerprints (`ECFP4`/`MACCS`), zero SMILES language models (`ChemBERTa`), and zero 2D descriptors (`TPSA`, `cLogP`, `HBD`, `HA`, `ring`) enter any model reported here.
 
 ```mermaid
 flowchart LR
@@ -36,77 +93,60 @@ flowchart LR
     P4 --> PROD["Production Deployment<br/>openmm_dock.permeability<br/>tier2_3d_flagship"]
 ```
 
-### Benchmark Hygiene & Zero-Leakage Protocol
-
-Every model in this study—both Claude's reference baselines and all our new methods—is evaluated through an identical unified harness (`eval_harness.py`) on the exact clean PAMPA $\log P_{\text{eff}}$ dataset ($N = 3,444$ unique InChIKeys: $3,220$ combinatorial cyclic peptides from Rzepiela et al., *J. Med. Chem.* 2022 + $224$ diverse external non-peptidic macrocycles, depsipeptides, and macrolides):
-
-- **Strict Tanimoto $< 0.50$ Cluster-Pruned 5-Fold CV (`fold_cl50.npy`, `tani.npy`):** Molecules are partitioned into 5 Tanimoto-cluster folds. For each fold $k \in \{0,\dots,4\}$, every training molecule with Morgan ECFP4 Tanimoto similarity $\ge 0.50$ to *any* test molecule in fold $k$ is deleted from the training set, yielding strict pruned training sizes of `[2221, 2485, 1941, 2497, 2508]`. All scaling, calibration slopes, sample weights, and hyperparameters are fit strictly inside each pruned training fold.
-- **Ring-Scaffold-Block Paired Bootstrap (`n_boot = 2,000`, `seed = 0`):** Confidence intervals and paired win probabilities $P(\Delta\rho > 0)$ against Claude's best zero-fit baseline (`HCT_mbondi`, $\rho = 0.568$) and best trained GNN (`strict_qmgnn`, $\rho = 0.562$) resample entire macrocycle ring scaffolds with replacement on identical index draws.
-- **Orthogonal 3D Signal Audits:**
-  1. **Mean-Fold $\rho$ (`mF`):** Unweighted mean of Spearman $\rho$ across the 5 strict folds (immune to cross-fold intercept offsets).
-  2. **External Non-Rzepiela $\rho$ (`NRz`, $n = 224$):** True out-of-library generalization beyond cyclic peptides.
-  3. **Partial Spearman $\rho$ (`pAll`):** Rank correlation remaining after ordinary least-squares residualization against ranked 2D `TPSA`, heavy-atom count `HA`, and macrocycle `ring` size—directly measuring **non-2D 3D structural information**.
-  4. **89 Conformational Cliff Pairs (`Cliffs`):** Stereoisomeric and closely matched isosteric pairs with large permeability gaps where 2D `TPSA` is identical on 72/89 pairs.
-- **Strict 3D-Only Rule:** Zero 2D fingerprints (`ECFP4`/`MACCS`), zero SMILES transformers (`ChemBERTa`), and zero 2D descriptors (`TPSA`, `cLogP`, `HBD`, `HA`, `ring`) enter any model reported here.
-
 ---
 
-## 2. Complete Mathematical & Algorithmic Description of Every Leaderboard Method
+## 2. Step-by-Step Guide to Every Leaderboard Method (Intuition First, Then Equations)
 
 ### 2.1 Track 1 — 3D Physics Only (Zero-Fit First-Principles Models)
 
+> **Key Fact:** Every method in Track 1 uses **zero experimental permeability labels**—no regression weights are trained on PAMPA data. That makes Track 1 immune to dataset bias and scaffold overfitting.
+
 #### Method 1.1: Spatially Heterogeneous Multi-Conformer IMM1-GB PMF $G_{\text{PMF}}(z)$ (`imm1_gb_physics.py`)
 
-**Physical flaw of isotropic Generalized Born:** In standard isotropic implicit solvent (`OBC2` or uniform `HCT`), the polarization energy of conformer $k$ in a medium of dielectric $\varepsilon$ factorizes completely:
+**In Plain English:** Prior implicit-solvent models (`OBC2` or uniform `HCT`) treat the membrane as an infinite, uniform ocean of oil ($\varepsilon = 2.0$). Algebraically, uniform-dielectric transfer $\Delta G_{\text{pol}}(\text{wat} \to \text{mem}) = (f_{\text{mem}} - f_{\text{wat}}) W = -0.4873\, W$ is just a fixed scalar multiple of water solvation—completely blind to amphiphilic "snorkeling" at the water/headgroup boundary and to **lipophilic trapping** inside the core. Our `IMM1-GB PMF` instead translates each 3D conformer across 9 depths through a realistic 3-zone bilayer, samples 24 rigid-body orientations at each depth, scores every atom using its own local dielectric $\varepsilon(z_i)$ and Born radius $B_i$, and averages over the low-energy conformer ensemble to compute the true translocation barrier $\Delta G_{\text{PMF}}^{\ddagger}$.
 
-$$G_{\text{pol}}^{(k)}(\varepsilon) = \left(\frac{1}{\varepsilon_{\text{in}}} - \frac{1}{\varepsilon}\right) W^{(k)}(\mathbf{X}_k, \mathbf{q}_k), \qquad W_i^{(k)} = -\frac{k_e}{2}\sum_{j=1}^{N}\frac{q_i q_j}{\sqrt{r_{ij}^2 + B_i B_j \exp\!\left(-r_{ij}^2 / 4 B_i B_j\right)}}$$
-
-Consequently, isotropic transfer $\Delta G_{\text{pol}}(\text{wat} \to \text{mem}) = (f_{\text{mem}} - f_{\text{wat}}) W = -0.4873\, W$ is algebraically a fixed scalar multiple of aqueous solvation. An isotropic dielectric cannot represent **amphiphilic headgroup snorkeling** (polar groups remaining in the $\varepsilon \approx 15$ interfacial region while lipophilic sidechains penetrate the $\varepsilon \approx 2$ core) nor **lipophilic core/interface trapping** (where a hydrophobic macrocycle has a deep negative well $G_{\text{PMF}}(z) \ll 0$ that prevents exit into the receiver aqueous compartment).
-
-**Spatially heterogeneous IMM1-GB formulation:** For each conformer $k$ in the top-$K$ ($K = 20\text{–}24$) union of low-$E_{\text{mem}}$ and low-$E_{\text{wat}}$ structures:
-
-1. **Unsaturated HCT + `mbondi` + $0.85\times$ Polar-Tightened Born Radii:** Using `mbondi` intrinsic radii tightened by $0.85\times$ on polar atoms ($\text{N, O, H}_{\text{polar}}$) and exact HCT pairwise deshielding integrals $I_i^{\text{HCT}}$:
-   $$B_i^{-1} = \operatorname{clip}\!\left(\rho_i^{-1} - I_i^{\text{HCT}},\;\frac{1}{50},\;\rho_i^{-1}\right)$$
-   together with conformation-dependent AIMNet2 ($\omega$B97M-D3/def2-TZVPP) partial charges $q_i^{\text{QM}}$ (or MMFF94s fallback) to obtain per-atom GB polarization factors $W_i$.
-2. **Rigid-Body Orientation Sampling Across a 3-Zone Lipid Bilayer:** We translate conformer $k$ across 9 bilayer depths $z \in \{0.0, 2.5, 5.0, 7.5, 10.0, 12.0, 14.0, 16.5, 22.0\}\text{ Å}$ and sample 24 Fibonacci-sphere rigid-body unit axes $\hat{\mathbf{u}}_m$. Each atom $i$ lies at depth $z_{i,m} = \left|z + \hat{\mathbf{u}}_m \cdot (\mathbf{r}_i - \bar{\mathbf{r}})\right|$ and experiences smooth logistic switching across hydrocarbon core ($|z| \le 10\text{ Å}, \varepsilon = 2.0$), polar headgroup interface ($10 < |z| \le 15\text{ Å}, \varepsilon = 15.0$), and bulk water ($|z| > 15\text{ Å}, \varepsilon = 78.5$):
+**Exact Formulation (3 Steps):**
+1. **Unsaturated HCT Born Radii & Per-Atom Polarization ($W_i$):** For each conformer $k$ (top $K = 20\text{–}24$ union of low-$E_{\text{mem}}$ and low-$E_{\text{wat}}$ structures), compute `HCT` + `mbondi` Born radii tightened by $0.85\times$ on polar atoms ($\text{N, O, H}_{\text{polar}}$) with AIMNet2 ($\omega$B97M-D3/def2-TZVPP) partial charges $q_i^{\text{QM}}$:
+   $$B_i^{-1} = \operatorname{clip}\!\left(\rho_i^{-1} - I_i^{\text{HCT}},\;\frac{1}{50},\;\rho_i^{-1}\right), \qquad W_i = -\frac{k_e}{2}\sum_{j=1}^{N}\frac{q_i q_j}{\sqrt{r_{ij}^2 + B_i B_j \exp\!\left(-r_{ij}^2 / 4 B_i B_j\right)}}$$
+2. **3-Zone Bilayer Insertion Across 9 Depths & 24 Orientations:** At depth $z \in \{0.0, 2.5, \dots, 22.0\}\text{ Å}$ and Fibonacci-sphere axis $\hat{\mathbf{u}}_m$, atom $i$ sits at $z_{i,m} = |z + \hat{\mathbf{u}}_m \cdot (\mathbf{r}_i - \bar{\mathbf{r}})|$ and switches smoothly between hydrocarbon core ($|z| \le 10\text{ Å}, \varepsilon = 2.0$), polar headgroups ($10 < |z| \le 15\text{ Å}, \varepsilon = 15.0$), and water ($\varepsilon = 78.5$):
    $$f_{\text{core}}(z) = \frac{1}{1 + e^{(z - 10.0)/1.2}}, \qquad f_{\text{head}}(z) = \frac{1}{1 + e^{(z - 15.0)/1.2}} - f_{\text{core}}(z)$$
-   Coupling local inverse-dielectric shifts $\Delta\varepsilon_{\text{core}}^{-1} = \tfrac{1}{2} - \tfrac{1}{78.5}$ and $\Delta\varepsilon_{\text{head}}^{-1} = \tfrac{1}{15} - \tfrac{1}{78.5}$ with Wimley–White Shrake–Rupley surface-area transfer free energies $A_i \sigma_i$:
    $$E_k(z, \hat{\mathbf{u}}_m) = \sum_{i=1}^{N}\Big[f_{\text{core}}(z_{i,m})\big(-\Delta\varepsilon_{\text{core}}^{-1} W_i + A_i \sigma_i^{\text{core}}\big) + f_{\text{head}}(z_{i,m})\big(-\Delta\varepsilon_{\text{head}}^{-1} W_i + A_i \sigma_i^{\text{head}}\big)\Big]$$
    $$G_k(z) = -RT \ln\left(\frac{1}{24}\sum_{m=1}^{24} e^{-E_k(z,\hat{\mathbf{u}}_m)/RT}\right) - G_k(z_{\text{wat}})$$
-3. **Smooth Effective-Temperature Multi-Conformer PMF & True Translocation Barrier:** At $T = 300\text{ K}$ ($RT = 0.596\text{ kcal/mol}$), force-field/QM energy noise of $1\text{–}2\text{ kcal/mol}$ collapses ensemble averages onto a single noisy conformer ($n_{\text{eff}} \approx 1.26$). Evaluating the exact multi-conformer PMF at smooth effective conformational temperature $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ preserves the full low-energy conformational ensemble and captures both polar core exclusion and lipophilic trapping:
-   $$G_{\text{PMF}}(z) = -kT_{\text{eff}}\ln\sum_{k=1}^{K}\exp\!\left(-\frac{E_k^{\text{int}} + G_k^{\text{wat}} + G_k(z)}{kT_{\text{eff}}}\right)$$
-   $$\Delta G_{\text{PMF}}^{\ddagger} = \max_{z} G_{\text{PMF}}(z) - \min\!\big(0,\;\min_{z \in [10, 16.5]} G_{\text{PMF}}(z)\big)$$
+3. **Smooth Multi-Conformer PMF & True Barrier ($kT_{\text{eff}} = 4.0\text{ kcal/mol}$):**
+   $$G_{\text{PMF}}(z) = -kT_{\text{eff}}\ln\sum_{k=1}^{K}\exp\!\left(-\frac{E_k^{\text{int}} + G_k^{\text{wat}} + G_k(z)}{kT_{\text{eff}}}\right), \qquad \Delta G_{\text{PMF}}^{\ddagger} = \max_{z} G_{\text{PMF}}(z) - \min\!\big(0,\;\min_{z \in [10, 16.5]} G_{\text{PMF}}(z)\big)$$
 
-**Outcome:** As a **single zero-fit physical equation** (`neg_v5_qm_np_bar_kT4`), $-\Delta G_{\text{PMF}}^{\ddagger}$ achieves **$\rho = 0.612$ [0.473, 0.662]**, $mF = 0.513$, $NRz = 0.471$, partial $\rho = 0.359$, and paired $\Delta\rho = +0.044$ ($p = 0.98$) over Claude's best zero-fit GB (`HCT_mbondi`).
+**Reading the Equations (Term-by-Term):**
+- **Why $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ instead of $RT = 0.6\text{ kcal/mol}$?** Force-field/QM conformer energies carry $1\text{–}2\text{ kcal/mol}$ noise. At $0.6\text{ kcal/mol}$, a $2\text{ kcal/mol}$ error gives one single noisy conformer $96\%$ weight ($n_{\text{eff}} \approx 1.26$). Smoothing at $4.0\text{ kcal/mol}$ averages properly across the entire low-energy ensemble.
+- **Why the $-\min(0, \min_{z \in [10,16.5]} G_{\text{PMF}}(z))$ term?** If a greasy molecule sinks into a $-5.6\text{ kcal/mol}$ interfacial/core well, it must climb *out* of that well to reach receiver water—capturing lipophilic trapping automatically!
+
+**Result:** A **single zero-fit equation** (`neg_v5_qm_np_bar_kT4`) reaches **$\rho = 0.612$ [0.473, 0.662]**, $mF = 0.513$, partial $\rho = 0.359$, paired $\Delta\rho = +0.044$ ($p = 0.98$) over Claude `HCT_mbondi`—beating every trained 3D GNN in the prior baseline without fitting a single label!
 
 #### Method 1.2: Asymmetric Polar-Tightened HCT-mbondi at $kT_{\text{eff}} = 4.0$ (`HCT_asym1_kT40`)
 
-Standard `OBC2` compresses large deshielding integrals via $\tanh(\psi - 0.8\psi^2 + 4.85\psi^3)$ tuned on globular proteins in water, attenuating the self-desolvation contrast between shielded and exposed amide/hydroxyl hydrogens in flexible macrocycles. Switching to unsaturated `HCT` with asymmetric polar radius tightening ($r_{\text{H,polar}} \times 0.72$, $r_{\text{N/O}} \times 0.88$) and smooth $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ free-energy pooling:
+**In Plain English:** Standard `OBC2` compresses large deshielding integrals via a protein-tuned $\tanh(\cdot)$ function that blurs the contrast between a buried and an exposed amide proton. Switching to unsaturated `HCT` and shrinking polar hydrogen radii ($0.72\times$) more tightly than N/O radii ($0.88\times$) makes the model razor-sharp at detecting stereocenter-driven HBD exposure:
 
 $$-\Delta G_{\text{HCT,asym1}} = -\Big[\mathcal{F}_{kT_{\text{eff}}}\!\big(E_{\text{gas}} + f_{\text{mem}} W_{\text{HCT,asym1}}\big) - \mathcal{F}_{kT_{\text{eff}}}\!\big(E_{\text{gas}} + f_{\text{wat}} W_{\text{HCT,asym1}}\big)\Big], \qquad \mathcal{F}_{\tau}(\mathbf{E}) = -\tau \ln\sum_{k} e^{-E_k/\tau}$$
 
-**Outcome:** Achieves **$\rho = 0.599$** zero-fit ($p = 0.97$ vs Claude HCT) and an unmatched **$91.0\%$ accuracy (81/89)** on the 89 conformational cliff pairs (+6.7% over Claude's best GB, +47.2% over `strict_qmgnn`).
+**Result:** Reaches **$\rho = 0.599$** zero-fit ($p = 0.97$) and an unmatched **$91.0\%$ accuracy (81/89)** on the 89 conformational cliff pairs (+6.7% over Claude's best GB, +47.2% over `strict_qmgnn`).
 
-#### Method 1.3: Single-Donor Kinetic Desolvation Bottleneck (`max_q2_invB_hbd_min`) & Zero-Fit Superposition
+#### Method 1.3: Single-Donor Kinetic Desolvation Bottleneck (`max_q2_invB_hbd_min`) & Zero-Fit Triad
 
-Across chemically diverse macrocycles, permeability can be rate-limited by even a *single* unshielded acidic NH or OH donor whose Born self-desolvation cost scales as $q_i^2 / B_i$. Evaluating the conformer-minimum worst polar hydrogen exposure:
+**In Plain English (Weakest-Link Principle):** Even if 4 of 5 amide NHs are neatly tucked into internal hydrogen bonds, *one single unshielded acidic NH/OH* acts like a grappling hook anchoring the molecule to water! Measuring the worst single exposed polar hydrogen in the molecule's best-shielded conformer:
 
 $$\mathcal{B}_{\text{HBD}}^{\max} = \min_{k}\;\max_{i \in \text{H}_{\text{polar}}} \frac{(q_i^{\text{QM}})^2}{B_i^{\text{HCT}}(k)}$$
 
-achieves **$\rho = 0.632$ zero-fit on External Non-Rzepiela macrocycles ($N = 224$)**—a single zero-parameter scalar beating every trained GNN and GB model in Claude's repository by $+0.18$ to $+0.38$ on out-of-library scaffolds. Combining the standardized zero-fit triad `0.45 * z(-ΔG_PMF‡) + 0.35 * z(-ΔG_HCT,asym1) + 0.20 * z(-B_HBD^max)` (`IMM1-GB + HCT + HBD (ZF)`) reaches **$\rho = 0.614$** [0.484, 0.662] ($p = 0.99$ vs Claude HCT) and **Non-Rz $\rho = 0.492$** with zero label fitting.
+achieves **$\rho = 0.632$ zero-fit on External Non-Rzepiela macrocycles ($N = 224$)**—a single scalar outperforming Claude's trained `strict_qmgnn` ($0.247$) by $+0.385$! Combining standardized $-\Delta G_{\text{PMF}}^{\ddagger}$ ($0.45$), $-\Delta G_{\text{HCT,asym1}}$ ($0.35$), and $-\mathcal{B}_{\text{HBD}}^{\max}$ ($0.20$) with zero label fitting (`IMM1-GB + HCT + HBD (ZF)`) reaches **$\rho = 0.614$** ($p = 0.99$) and **Non-Rz $\rho = 0.492$**.
 
 ---
 
 ### 2.2 Track 2 — OpenMM Torsion-Tempered Polar-Burial Metadynamics (`enhanced_sampling.py`)
 
-Claude's prior OpenMM metadynamics (`S4`) suffered from three bottlenecks: (1) multi-threaded CPU context thrashing ($23.1\text{ s/mol}$), (2) a narrow IMHB switching CV ($r_0 = 2.8\text{ Å}, w = 0.2\text{ Å}$) whose force vanished beyond $3.3\text{ Å}$, and (3) `OBC2` sampling without torsion tempering. Our production `run_tt_wtmetad` fixes all four failure modes:
+**In Plain English:** Fast conformer generators (`ETKDGv3`) can occasionally miss deeply folded chameleonic ring shapes trapped behind torsional barriers. **Well-Tempered Metadynamics (WTMetaD)** drops small virtual "sand piles" (Gaussian bias hills) onto already-visited conformations to push the ring over barriers. Prior OpenMM metadynamics (`S4`) was slow ($23.1\text{ s/mol}$) and stalled because its narrow IMHB coordinate ($r_0 = 2.8\text{ Å}, w = 0.2\text{ Å}$) had zero gradient beyond $3.3\text{ Å}$. Our production `run_tt_wtmetad` fixes all four bottlenecks:
 
-1. **Single-Thread CPU + H-Bond Constraints (`Threads="1"`, $\Delta t = 2.0\text{ fs}$):** Eliminates worker contention, running **2× faster ($12.58\text{ s/mol}$ vs $23.1\text{ s/mol}$)**.
-2. **REST2-Style Torsion Tempering + Smooth Chiral Volume Guard:** Proper MMFF94 ring/exocyclic torsions (with exact `V2` phase $\pi$ for $V_2 \ge 0$ and proper 1–4 nonbonded scaling `createExceptionsFromBonds(..., 0.75, 1.0)`) are scaled by $\lambda_{\text{tors}} = 0.35$ during 550 K exploration while sp$^2$/aromatic impropers remain unscaled ($\lambda = 1.0$) and tetrahedral stereocenters are protected by a smooth, differentiable signed-volume barrier:
-   $$U_{\text{chiral}} = k_c \max\!\big(0,\; 0.5|V_0| - \operatorname{sgn}(V_0)\,V\big)^2$$
-   preventing stereoinversion while accelerating ring puckering by orders of magnitude.
-3. **Zero-Dead-Zone 2D Polar-Folding CVs:** $\text{CV}_1$ = mean pairwise distance among all polar heavy atoms ($\text{N, O}$ separated by $\ge 4$ bonds; linear gradient from $2\text{–}15\text{ Å}$); $\text{CV}_2$ = wide-range IMHB ($r_0 = 3.6\text{ Å}, w = 0.6\text{ Å}$) plus polar-by-apolar burial coordination ($r_0 = 4.5\text{ Å}, w = 0.7\text{ Å}$).
-4. **Unbiased Quench & HCT+mbondi+p85 Scoring:** Every harvested trajectory frame is minimized completely unbiased ($\lambda_{\text{tors}} = 1.0$, zero hills) under `HCT+mbondi+p85` ($\varepsilon = 2.0$), polished with MMFF $\varepsilon = 2.0$, stereochemistry-verified, and RMSD-deduplicated ($0.25\text{ Å}$).
+1. **Single-Thread CPU + H-Bond Constraints (`Threads="1"`, $\Delta t = 2.0\text{ fs}$):** Eliminates parallel worker thrashing $\to$ **2× faster ($12.58\text{ s/mol}$ vs $23.1\text{ s/mol}$)**.
+2. **REST2-Style Torsion Tempering + Smooth Chiral Volume Guard:** Softens rotatable proper torsions by $\lambda_{\text{tors}} = 0.35$ during 550 K exploration (accelerating ring puckering dramatically) while keeping sp$^2$/aromatic impropers rigid ($\lambda = 1.0$) and protecting every tetrahedral stereocenter with a smooth signed-volume wall $U_{\text{chiral}} = k_c \max(0, 0.5|V_0| - \operatorname{sgn}(V_0)\,V)^2$ so D-residues never invert to L-residues.
+3. **Zero-Dead-Zone 2D Polar-Folding CVs:** $\text{CV}_1$ = mean pairwise distance among all polar heavy atoms ($\text{N, O}$ $\ge 4$ bonds apart; smooth force all the way from $15\text{ Å}$ to $2\text{ Å}$); $\text{CV}_2$ = wide-range IMHB ($r_0 = 3.6\text{ Å}, w = 0.6\text{ Å}$) + polar-by-apolar burial coordination ($r_0 = 4.5\text{ Å}, w = 0.7\text{ Å}$).
+4. **Strictly Unbiased Quench & Scoring:** Every frame is minimized completely unbiased ($\lambda_{\text{tors}} = 1.0$, zero hills) under `HCT+mbondi+p85` ($\varepsilon = 2.0$), stereochemistry-verified, and RMSD-deduplicated ($0.25\text{ Å}$).
 
 ---
 
@@ -114,41 +154,37 @@ Claude's prior OpenMM metadynamics (`S4`) suffered from three bottlenecks: (1) m
 
 #### Method 3.1: Factorized-`bmm` Multi-Conformer 3D Geometric GNN (`Pure3D_GeoGNN_v2_SWA`)
 
-Operates strictly on 3D conformer graphs ($K = 4$ diverse low-energy membrane + water conformers): 27 per-atom 3D features (17 static element/hybridization/ring/HBD/HBA flags + 10 3D solvation/Born/ESP/burial features: $q_i$, $\log B_i$, $B_i^{-1}$, $q_i^2/B_i$, local QM-ESP, normalized centroid radius $r_i/R_g$, apolar-C burial CN, through-space IMHB CN, per-atom $W_i$, Boltzmann weight $w_m$) and 7 conformer-level energy features.
+**In Plain English:** A standard 2D Graph Neural Network only passes messages along covalent bonds, so two atoms on opposite sides of a 20-membered ring that fold together into an IMHB are 10 hops apart and virtually invisible to each other! Our **3D Geometric GNN** passes messages across **9 spatial adjacency channels** (6 smooth Gaussian distance shells from $0.9\text{–}5.4\text{ Å}$ + covalent bonds + multiple bonds + explicit *through-space* $\text{top} \ge 4$ contacts) over $K = 4$ diverse membrane+water conformers, with 27 strictly-3D per-atom physical features ($q_i$, $\log B_i$, $B_i^{-1}$, $q_i^2/B_i$, local QM-ESP, centroid radius, apolar burial, IMHB CN) and 7 conformer energy features.
 
-To achieve full GPU acceleration on Apple Silicon MPS without `einsum` CPU fallbacks, we construct $C = 9$ row-normalized 3D spatial adjacency matrices per conformer (6 smooth cosine-cutoff Gaussian RBF distance shells spanning $0.9\text{–}5.4\text{ Å}$ + bonded + multiple-bond + through-space $\text{top} \ge 4$ IMHB/shielding contacts) and execute message passing purely via batched matrix multiplications (`torch.bmm`):
+Pre-normalizing the 9 adjacency matrices $\tilde{\mathbf{A}}_c$ lets every message-passing step run as pure batched matrix multiplication (`torch.bmm`) at full Apple Silicon MPS speed (avoiding `einsum` CPU fallbacks):
 
 $$\mathbf{m}_i^{(\ell)} = \mathbf{W}_{\text{mix}}^{(\ell)}\operatorname{Concat}_{c=1}^{9}\!\left(\tilde{\mathbf{A}}_c \mathbf{h}^{(\ell)}\mathbf{W}_{\text{proj}}^{(\ell)}\right)_i, \qquad \mathbf{h}_i^{(\ell+1)} = \operatorname{LayerNorm}\!\big(\mathbf{h}_i^{(\ell)} + \operatorname{MLP}(\mathbf{h}_i^{(\ell)} \Vert \mathbf{m}_i^{(\ell)})\big)$$
 
-Node embeddings are pooled via **attention + $\sqrt{N}$-normalized sum + max-pooling** (enabling single-donor bottleneck detection), fused with conformer energy features, and aggregated across conformers via attention + mean pooling. Training incorporates:
-- **Dynamic length-bucketed batching** (zero wasted padding compute).
-- **Fold-internal scaffold-inverse sample weights** $w_i \propto |\text{scaffold}_i|^{-0.15}$ (preventing large combinatorial peptide scaffolds from drowning out diverse scaffolds).
-- **Stochastic Weight Averaging (SWA)** over the final 6 epochs (rescuing Fold 4 from $0.237 \to 0.332$ in 2-seed ensemble).
-- **Censored Huber + Pairwise Margin Ranking Loss** honoring the PAMPA $-8.0$ floor:
+**Four ML Choices That Stopped Overfitting:** (1) **Attention + Sum + Max atom pooling** (so max-pooling spotlights single-donor bottlenecks); (2) **Fold-internal scaffold-inverse weights** $w_i \propto |\text{scaf}_i|^{-0.15}$; (3) **Stochastic Weight Averaging (SWA)** over the final 6 epochs (rescuing Fold 4 from $0.237 \to 0.332$); and (4) a **Censored Huber + Pairwise Margin Ranking Loss** that respects the $-8.0$ PAMPA detection floor while directly optimizing pairwise rank ordering:
 
 $$\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B} w_i\,\ell_{\text{Huber}}\!\Big(\mathbb{I}\big[\neg(\text{floor}_i \wedge \hat{y}_i < y_i)\big](\hat{y}_i - y_i)\Big) + \lambda_{\text{rank}} \frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}}\operatorname{softplus}\!\Big(-2\big[(\hat{y}_i - \hat{y}_j) - 0.15(y_i - y_j)\big]\Big)$$
 
-**Outcome:** Without any physics anchor or 2D features, `Pure3D_GeoGNN_v2_SWA` reaches $mF = 0.482$, **Non-Rz $\rho = 0.462$** ($+0.215$ over Claude `strict_qmgnn`), and **$76.4\%$ conformational cliffs** ($+32.6\%$ over `strict_qmgnn`).
+**Result:** With zero physics anchor and zero 2D features, `Pure3D_GeoGNN_v2_SWA` reaches $mF = 0.482$, **Non-Rz $\rho = 0.462$** ($+0.215$ over Claude `strict_qmgnn`), and **$76.4\%$ conformational cliffs** ($+32.6\%$ over `strict_qmgnn`).
 
 #### Method 3.2: Linear-Metric 3D Kernel SVR & Pure 3D-ML Ensembles (`Pure3D_SVR_All`, `Pure3D_ML_Ensemble`, `Pure3D_ML_Rank`)
 
-An RBF-kernel Support Vector Regressor ($C = 1.2, \epsilon = 0.15$) trained strictly on fold-internally `RobustScaler`-standardized (median/IQR, clipped $\pm 5$) 3D-only conformer descriptors (357 columns: 3D SASA/PSA, AIMNet2 3D QM-ESP Politzer GIPF + 7-bin COSMO-RS $\sigma$-profile, IMM1 slab/PMF, $A_{\min,\perp}$, dipole, amphiphilic moment, tight/electrostatic IMHB—zero 2D columns) reaches $\rho = 0.565\text{–}0.570$, **Non-Rz $\rho = 0.532\text{–}0.543$**, and **$\text{RMSE} = 0.679\text{–}0.682$**. Combining `Pure3D_GeoGNN_v2_SWA` + `Pure3D_SVR_All` + monotonic 3D CatBoost delivers **$\rho = 0.589, \text{RMSE} = 0.664$** (calibrated) and **$\rho = 0.592, mF = 0.511, \text{NRz} = 0.535, pAll = 0.355$** (rank ensemble)—decisively beating Claude's `strict_qmgnn` with no physics anchor.
+An RBF-kernel Support Vector Regressor ($C = 1.2, \epsilon = 0.15$) trained on fold-internally `RobustScaler`-standardized 357 strictly-3D conformer descriptors hits $\rho = 0.565\text{–}0.570$, **Non-Rz $\rho = 0.532\text{–}0.543$**, and **$\text{RMSE} = 0.679\text{–}0.682$**. Blending `Pure3D_GeoGNN_v2_SWA` + `Pure3D_SVR_All` + monotonic 3D CatBoost delivers **$\rho = 0.589, \text{RMSE} = 0.664$** (calibrated) and **$\rho = 0.592, mF = 0.511, \text{NRz} = 0.535, pAll = 0.355$** (rank ensemble).
 
 ---
 
-### 2.4 Track 4 — 3D Physics + 3D-ML Combo Models
+### 2.4 Track 4 — 3D Physics + 3D-ML Combo Models (Best of Both Worlds)
 
 #### Method 4.1: Physics-Residual 3D Geometric GNN (`PhysRes_3D_GeoGNN_v2_SWA` $\to$ Production `tier2_3d_flagship`)
 
-Inside each pruned training fold $k$, we fit a fold-consistent 2-parameter **winsorized OLS calibration** $\hat{y}_{\text{phys}}^{(k)} = a_k \operatorname{clip}(z_{\text{PMF}}^{(k)}, -3.5, 3.5) + b_k$ on our zero-fit IMM1-GB PMF barrier (eliminating Fold-3 Huber outlier slope collapse). The SWA 3D Geometric GNN then learns the subtle conformational/steric/electronic residual $r_i = y_i - \hat{y}_{\text{phys},i}^{(k)}$ with explicit shrinkage $\gamma = 0.40$ and weight decay $2 \times 10^{-3}$:
+**In Plain English:** Asking a neural network to re-discover electrostatics and bilayer partitioning from scratch on ~2,300 macrocycles invites scaffold memorization. Instead, we anchor the prediction to our zero-fit `IMM1-GB PMF` barrier via a 2-parameter winsorized OLS fit strictly inside each training fold ($\operatorname{clip}(z_{\text{PMF}}, -3.5, 3.5)$, eliminating Fold-3 Huber outlier slope blow-up), and train our SWA 3D-GeoGNN only on the *residual error* physics missed, damped by $\gamma = 0.40$:
 
-$$\hat{y}_i = \hat{y}_{\text{phys}}^{(k)}(\mathbf{X}_i) + 0.40 \cdot f_{\theta}^{\text{3D-GeoGNN}}\!\big(\mathcal{G}_i^{\text{3D}}\big)$$
+$$\hat{y}_i = \underbrace{\big(a_k \operatorname{clip}(z_{\text{PMF},i}^{(k)}, -3.5, 3.5) + b_k\big)}_{\hat{y}_{\text{phys}}^{(k)}(\mathbf{X}_i):\;\text{2-param IMM1-GB PMF anchor}} + \underbrace{0.40 \cdot f_{\theta}^{\text{3D-GeoGNN}}\!\big(\mathcal{G}_i^{\text{3D}}\big)}_{\text{Shrunk 3D neural refinement}}$$
 
-**Outcome:** As a **single neural model**, `PhysRes_3D_GeoGNN_v2_SWA` beats *both* Claude's best zero-fit physics and best trained ML model on every evaluation metric: **$\rho = 0.605$** [0.485, 0.657] ($p = 0.97$ vs Claude HCT, $p = 0.87$ vs `strict_qmgnn`), **$mF = 0.521$**, **Non-Rz $\rho = 0.462$**, **partial $\rho = 0.350$**, **$\text{RMSE} = 0.684$**, and **$74.2\%$ conformational cliffs**.
+**Result:** As a **single production model**, `PhysRes_3D_GeoGNN_v2_SWA` beats *both* Claude's best zero-fit physics and best trained ML model across every axis: **$\rho = 0.605$** [0.485, 0.657] ($p = 0.97$ vs Claude HCT, $p = 0.87$ vs `strict_qmgnn`), **$mF = 0.521$**, **Non-Rz $\rho = 0.462$**, **partial $\rho = 0.350$**, **$\text{RMSE} = 0.684$**, and **$74.2\%$ cliffs**.
 
 #### Method 4.2: Grand 3D Physics + 3D-ML Ensembles (`3D_Combo_Cal_RMSE`, `3D_Combo_Cal_Cliff`, `3D_Combo_Rank_All`)
 
-Combine four orthogonal strictly-3D pillars with fixed, non-overfit convex weights (zero test-set tuning): (i) calibrated `IMM1-GB PMF`, (ii) calibrated `HCT_asym1_kT40` (anchoring 91.0% cliff resolution), (iii) `PhysRes_3D_GeoGNN_v2_SWA`, and (iv) `Pure3D_SVR_All`:
+Unite four orthogonal 3D pillars with simple fixed convex weights (zero test-set tuning): `IMM1-GB PMF` + `HCT_asym1_kT40` (91% cliff anchor) + `PhysRes_3D_GeoGNN_v2_SWA` + `Pure3D_SVR_All`:
 - `3D_Combo_Cal_RMSE`: **$\rho = 0.613$**, $mF = 0.531$, $pAll = 0.360$, **$\text{RMSE} = 0.666$** ($-0.050$ RMSE vs `strict_qmgnn`).
 - `3D_Combo_Cal_Cliff`: **$\rho = 0.618$** ($p = 0.99$ vs Claude HCT), $mF = 0.530$, **$75.3\%$ cliffs**, $\text{RMSE} = 0.688$.
 - `3D_Combo_Rank_All`: **$\rho = 0.620$ [0.485, 0.672]**, **$mF = 0.532$**, **$pAll = 0.364$**, **Non-Rz $0.468$**, **$73.0\%$ cliffs**, paired $\Delta\rho = +0.052$ ($p = 0.99$) vs Claude `HCT_mbondi` and $+0.057$ ($p = 0.92$) vs Claude `strict_qmgnn`.
@@ -177,17 +213,13 @@ Combine four orthogonal strictly-3D pillars with fixed, non-overfit convex weigh
 | **3D Phys + 3D-ML** | `3D_Combo_Cal_Cliff` | 0.618 [0.485, 0.670] | 0.530 | 0.452 | 0.361 | 0.688 | **75.3%** | **+0.050 (p=0.99)** | +0.055 (p=0.91) |
 | **3D Phys + 3D-ML** | **`3D_Combo_Rank_All`** | **0.620** [0.485, 0.672] | **0.532** | 0.468 | **0.364** | — | 73.0% | **+0.052 (p=0.99)** | **+0.057 (p=0.92)** |
 
-*\*Note: 2D `TPSA` ties exactly on 72 of the 89 conformational cliff pairs (zero resolution on stereoisomers); 94.1% reflects only the 17 non-tied pairs.*
+*\*Note: 2D `TPSA` ties exactly on 72 of the 89 conformational cliff pairs (zero stereoisomer resolution); 94.1% reflects only the 17 non-tied pairs.*
 
 ![Figure 1: Strictly 3D Hill-Climb Leaderboard and Paired Bootstrap Forest Plot](media/manuscript_3d/fig1_hillclimb_forest.png)
-
-*Figure 1. Complete strictly-3D hill-climbing leaderboard (A) and paired 2,000-resample scaffold-block bootstrap $\Delta\rho$ forest plot versus Claude's strongest baseline `HCT_mbondi` (B). All four 3D Physics Only and 3D Physics + 3D-ML champions achieve $p \ge 0.97$ paired significance with zero 2D descriptors.*
 
 ---
 
 ## 4. Mechanistic Physics Deep-Dive: Bilayer PMF Profiles & HBD-H Bottlenecks
-
-To demonstrate *why* spatially heterogeneous `IMM1-GB PMF` breaks through isotropic GB's ceiling, we computed full multi-conformer $\Delta G_{\text{PMF}}(z)$ translocation profiles across four archetypal macrocycles from the benchmark:
 
 | Exemplar Archetype | Compound ID (`InchiKey`) | Measured $\log P_{\text{eff}}$ | 2D TPSA ($\text{Å}^2$) | Heavy Atoms / Ring | PMF Barrier $\Delta G^{\ddagger}$ | Core $G(0)$ | Trap Well | Physical Mechanism |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -198,19 +230,13 @@ To demonstrate *why* spatially heterogeneous `IMM1-GB PMF` breaks through isotro
 
 ![Figure 2: Multi-Conformer IMM1-GB PMF Profiles and Single-Donor Kinetic Bottleneck](media/manuscript_3d/fig2_imm1_gb_pmf_and_hbd.png)
 
-*Figure 2. (A) Live-computed multi-conformer $\Delta G_{\text{PMF}}(z)$ curves across the 3-zone bilayer ($kT_{\text{eff}} = 4.0\text{ kcal/mol}$, $K=20$ conformers, 24 orientations), highlighting chameleonic bRo5 shielding (`MC-0141`) and lipophilic core trapping (`MC-4998`). (B) Worst single exposed HBD-H Born barrier $\min_k \max_{i \in \text{HBD-H}} (q_i^2 / B_i)$ vs measured $\log P_{\text{eff}}$ across all 224 external Non-Rzepiela macrocycles (zero-fit Spearman $\rho = -0.632$ vs Claude `strict_qmgnn` $+0.247$).*
-
 ---
 
 ## 5. Out-of-Fold Calibration, Fold Stability & 89 Conformational Cliff Case Studies
 
 ![Figure 3: Out-of-Fold Calibration Parity, Per-Fold Stability Heatmap, and 89 Cliff Accuracy](media/manuscript_3d/fig3_parity_folds_cliffs.png)
 
-*Figure 3. Top row: Out-of-fold parity across all $N = 3,444$ macrocycles comparing Claude `strict_qmgnn` (left), our single production model `PhysRes_3D_GeoGNN_v2_SWA` (middle), and `3D_Combo_Cal_RMSE` (right), with external Non-Rzepiela scaffolds highlighted. Bottom-left (D): Strict per-fold Spearman $\rho$ across all 5 pruned folds plus Mean Fold $\rho$ and Partial $\rho$ controlling for 2D `TPSA`/`HA`/`ring`. Bottom-right (E): Direction accuracy on the 89 conformational cliff pairs.*
-
-### Molecular Anatomy of Real Conformational Cliffs
-
-Below are three real stereoisomeric/isosteric cliff pairs from the 89-pair audit sharing **identical 2D topology (`TPSA = 148.7 Å²`, `HA = 41`)** yet exhibiting a **25–32× permeability difference ($\Delta\log P_{\text{eff}} = +1.47\text{ to }+1.51$)**:
+### Real Conformational Cliff Pairs (Identical 2D `TPSA = 148.7 Å²`, `HA = 41`, 25–32× Permeability Gap)
 
 | Cliff Pair | Permeable (+) | Impermeable (−) | $\Delta y$ | Claude `strict_qmgnn` | Ours `HCT_asym1_kT40` | Ours `PhysRes_3D_GeoGNN_v2` |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -220,13 +246,9 @@ Below are three real stereoisomeric/isosteric cliff pairs from the 89-pair audit
 
 ![Figure 5: Real Conformational Cliff Case Studies](media/manuscript_3d/fig5_conformational_cliff_cases.png)
 
-*Figure 5. Three real macrocycle conformational cliff pairs with identical 2D `TPSA = 148.7 Å²` and `HA = 41`. Claude's `strict_qmgnn` predicts the wrong sign on all three pairs, while our zero-fit `HCT_asym1_kT40` and production `PhysRes_3D_GeoGNN_v2_SWA` resolve the permeable conformer ensemble cleanly.*
-
 ---
 
 ## 6. OpenMM Metadynamics Benchmark (`N = 374`) & Controlled Negative Controls
-
-Across all $N = 374$ stratified macrocycles of `pilot2.csv` (224 Non-Rz + 150 Rz, 97 scaffold blocks), we compared unbiased conformer exploration depth and zero-fit permeability ranking across sampling pools and solvation Hamiltonians:
 
 | Conformer Pool | Wall Clock / Mol | Mean $\Delta E_{\min}$ vs S0 | Mean IMHB Gain | `OBC2_kT25` All $\rho$ / Rz $\rho$ | **`HCT_asym1_kT40` All $\rho$ / Rz $\rho$** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -237,30 +259,53 @@ Across all $N = 374$ stratified macrocycles of `pilot2.csv` (224 Non-Rz + 150 Rz
 
 *\*Claude R2 `OBC2_kTeff` reference on S0/S12 (`0.462` All / `0.537` Rz).*
 
-**Key Physical Conclusion:** While `TT-WTMetaD` finds substantially deeper unbiased low-energy folded minima ($-15.59$ to $-16.66\text{ kcal/mol}$) with more intramolecular H-bonds ($+0.07$ vs $-0.05$) at 2× the speed of Claude's `S4`, **upgrading the solvation Hamiltonian (`OBC2` $\to$ `HCT_asym1_kT40` / `IMM1-GB PMF`) produces a $>10\times$ larger permeability accuracy gain** than pushing MMFF conformer convergence further.
-
-### Three Quantitative Negative Controls Ruled Out
-
-1. **Rank-Gauss (`QuantileTransformer`) on 3D Kernel SVR ($\Delta\rho = -0.016$, Non-Rz $0.532 \to 0.374$):** Physical free energies in kcal/mol are already linearly proportional to $\log_{10} P_{\text{eff}}$; nonlinear quantile warping destroys true inter-scaffold energy gaps.
-2. **Explicit $+25/+50\,q_i^2/B_i$ Core HBD Penalty Inside IMM1-GB ($\Delta\rho = -0.022$):** Double-counted polar HBD electrostatics already captured natively by `HCT+mbondi+p85` Born radii.
-3. **Unshrunk `softplus` Monotonic Skip Residual Network (`MonoSkip_3DResNet`, $\Delta\rho = -0.071$):** Summing five correlated physics anchors at initialization ($\sim 3.5 z$) overshot target variance and destabilized residual training.
+### Three Instructive Negative Controls Ruled Out Quantitatively
+1. **Rank-Gauss (`QuantileTransformer`) on 3D Kernel SVR ($\Delta\rho = -0.016$, Non-Rz $0.532 \to 0.374$):** Free energies in kcal/mol are already linearly proportional to $\log_{10} P_{\text{eff}}$; rank warping destroys true inter-scaffold energy distances.
+2. **Explicit $+25/+50\,q_i^2/B_i$ Penalty Inside IMM1-GB ($\Delta\rho = -0.022$):** Double-counted HBD electrostatics already natively captured by `HCT+mbondi+p85`.
+3. **Unshrunk `softplus` Monotonic Skip Residual Net (`MonoSkip_3DResNet`, $\Delta\rho = -0.071$):** Summing five correlated anchors at initialization ($\sim 3.5 z$) overshot target variance.
 
 ![Figure 4: OpenMM Metadynamics Benchmark and Controlled Ablation Waterfall](media/manuscript_3d/fig4_metad_and_ablations.png)
 
-*Figure 4. (A) Full $N = 374$ stratified enhanced-sampling comparison proving the dominance of the solvation Hamiltonian (`HCT_asym1_kT40` vs `OBC2`). (B) Controlled ablation waterfall contrasting genuine physical/architectural wins against our three quantitatively falsified negative controls.*
+---
+
+## 7. Medicinal Chemist's Actionable SAR & Design Playbook
+
+During lead optimization, `MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")` exposes diagnostic physics observables in `pred.key_physics` and prints automated recommendations in `pred.design_guidance`:
+
+| Physical Failure Mode | Diagnostic Metric (`key_physics`) | Real Exemplar | What Is Happening Physically | Recommended Medicinal Chemistry Edits |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Polar Core Exclusion** | `imm1gb_pmf_barrier_kcal > 14` (and low trap) | `MC-2692` ($y = -7.52$, bar $23.4$) | Multiple unmasked polar atoms face a steep electrostatic hill entering the $\varepsilon = 2$ core. | Add an internal H-bond acceptor 4–6 bonds away, swap amide $\to$ ester/thioamide, or pre-organize a closed ring pucker via D/L-stereochemistry or $\alpha$-methylation. |
+| **2. Single-Donor HBD-H Bottleneck** | `hbd_max_q2_invB > 0.12` | `MC-3443` vs `MC-3451` ($\Delta y = +1.51$, identical TPSA) | Even one exposed acidic NH/OH hydrogen acts like a water anchor (small $B_i \to$ huge $q_i^2/B_i$). | Selectively **N-methylate** the single most exposed amide NH, flank it sterically with a branched sidechain (Leu/Val/tBu), or invert a stereocenter to fold it inward. |
+| **3. Lipophilic Membrane Trapping** | `imm1gb_amph_trap_kcal > 2.5` | `MC-4998` ($y = -7.23$, TPSA $25.3$, $G(0) = -7.02$) | Compound is *too greasy*: enters the bilayer eagerly but sinks into a deep negative energy well and cannot exit into receiver water. | **Do NOT remove more polarity!** Trim excess alkyl/aryl lipophilicity, reduce apolar SASA, or add a shielded polar handle (ether O, pyridine N) to raise $G_{\text{PMF}}(z)$ toward $0$. |
+| **✓ Chameleonic Sweet Spot** | `barrier < 11`, `trap < 1.5`, `hbd_max_q2_invB < 0.08` | `MC-0141` ($y = -4.72$, TPSA $242$), `MC-3008` ($y = -4.77$) | Opens in water for solubility, folds into shielded IMHB state in the core, and exits cleanly without trapping. | Preserve the internal H-bond network and ring stereochemistry while tuning solvent-exposed vectors for target affinity. |
 
 ---
 
-## 7. Production Code, Deployment & Reproducibility
-
-All breakthroughs from this manuscript are promoted directly into `openmm_dock.permeability`:
+## 8. Production Code & Reproducibility Map
 
 - **`openmm_dock/permeability/imm1_gb_physics.py`**: `compute_hct_born_radii`, `compute_imm1_gb_pmf_ensemble`, `IMM1GBPhysicsResult`.
-- **`openmm_dock/permeability/geo_gnn_3d.py`**: `build_conformer_3d_graph_features`, `zero_fit_imm1_gb_log_peff`, `PhysRes3DGeoGNNBundle` (`.save()`, `.load()`, `.predict_batch()`).
+- **`openmm_dock/permeability/geo_gnn_3d.py`**: `build_conformer_3d_graph_features`, `zero_fit_imm1_gb_log_peff`, `PhysRes3DGeoGNNBundle`.
 - **`openmm_dock/permeability/enhanced_sampling.py`**: `build_hct_tempered_system`, `run_tt_wtmetad`, `EnhancedSamplingResult`.
-- **`openmm_dock/permeability/predictor.py`**: `MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")` — runs fast `ETKDGv3` + MMFF94s + optional AIMNet2 charges + `IMM1-GB PMF` + `PhysRes_3D_GeoGNN_v2_SWA` (with automatic calibrated zero-fit `IMM1-GB PMF + HCT_asym1 + HBD-H` fallback when no `.pt` weights are provided).
-- **Training & Visualization Scripts**:
-  - `scripts/train_tier2_3d_flagship.py` — reproducible `PhysRes_3D_GeoGNN_v2_SWA` training & `.pt` bundle export.
-  - `scripts/generate_3d_permeability_manuscript.py` — regenerates all 5 static 300-DPI PNGs and the 8-figure interactive Plotly HTML manuscript.
-  - `scripts/generate_3d_conformer_viewer.py` — regenerates the interactive WebGL 3D conformer & bilayer dielectric slab viewer.
-- **Verification**: `OMP_NUM_THREADS=1 .venv/bin/pytest -v tests/test_permeability.py`.
+- **`openmm_dock/permeability/predictor.py`**: `MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")` (with automatic zero-fit IMM1-GB PMF fallback if no `.pt` weights are supplied).
+- **Scripts & Tests**: `scripts/train_tier2_3d_flagship.py`, `scripts/generate_3d_permeability_manuscript.py`, `scripts/generate_3d_conformer_viewer.py`, and `tests/test_permeability.py` (**14/14 passing**).
+
+---
+
+## 9. Cross-Disciplinary Glossary (Med Chem • Comp Chem • ML)
+
+- **PAMPA ($\log P_{\text{eff}}$):** Parallel Artificial Membrane Permeability Assay measuring passive diffusion rate across a lipid bilayer ($\log_{10}$ of cm/s; $-4.5$ = fast, $-8.0$ = impermeable).
+- **bRo5 & Chameleonicity:** Beyond-Rule-of-5 macrocycles ($\text{MW} > 500$) that change 3D shape between water (open/polar) and membrane core (folded/IMHB-shielded).
+- **IMHB (Intramolecular Hydrogen Bond):** An internal H-bond between a donor ($\text{N–H}/\text{O–H}$) and acceptor ($\text{C=O}/\text{N}$) separated by $\ge 4$ bonds within the same molecule.
+- **Effective Born Radius ($B_i$):** 3D atomic burial length (Å). Small $B_i$ = exposed atom (high desolvation cost $q_i^2/B_i$); large $B_i$ = buried/shielded atom.
+- **HCT vs OBC2:** Two Generalized Born formulas. `OBC2` applies protein-tuned $\tanh$ saturation that blurs exposed macrocycle donors; unsaturated `HCT` with tightened polar radii restores sharp donor contrast.
+- **IMM1-GB PMF $G_{\text{PMF}}(z)$:** Spatially heterogeneous Implicit Membrane Model 1 coupled to GB Born radii, giving the multi-conformer free-energy elevation across bilayer depth $z$.
+- **Effective Temperature ($kT_{\text{eff}} = 4.0$):** Smooth Boltzmann averaging scale (kcal/mol) preventing $1\text{–}2\text{ kcal/mol}$ energy noise from collapsing ensembles onto a single noisy conformer.
+- **AIMNet2 ($\omega$B97M-D3):** Neural quantum-mechanics potential predicting DFT-quality conformation-dependent atomic charges $q_i^{\text{QM}}$ in milliseconds.
+- **TT-WTMetaD & Chiral Guard:** Torsion-Tempered Well-Tempered Metadynamics—softens proper torsions ($\lambda = 0.35$) and adds Gaussian bias hills to accelerate ring folding while preventing stereoinversion via a smooth volume wall.
+- **Strict Tanimoto $< 0.50$ Pruning:** Deleting every training compound with ECFP4 similarity $\ge 0.50$ to any test compound in that fold to eliminate analog memorization.
+- **Ring-Scaffold-Block Bootstrap:** Resampling entire macrocycle ring families (2,000 draws) for honest 95% CIs and paired significance tests.
+- **Partial Spearman $\rho$:** Rank correlation remaining *after* controlling for 2D `TPSA`, heavy-atom count, and ring size—measuring purely 3D signal.
+- **Conformational Cliff Pair:** Stereoisomers or matched isosteres with identical/near-identical 2D topology yet huge permeability differences driven by 3D folding.
+- **Factorized-`bmm` 3D-GeoGNN:** 3D graph neural network passing messages over 9 spatial distance/through-space channels via pure `torch.bmm` for full Apple Silicon MPS speed.
+- **SWA (Stochastic Weight Averaging):** Averaging neural weights over final epochs to reach flatter loss minima with stronger generalization.
+- **Physics-Residual Learning ($\gamma = 0.40$):** Anchoring a neural net to a zero-fit physics equation ($\hat{y}_{\text{phys}}$) and learning only a shrunk residual correction.

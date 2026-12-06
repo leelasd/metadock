@@ -132,16 +132,16 @@ def main():
 
     # 1. 4 Exemplar Macrocycles inside 3-zone lipid bilayer
     exemplars = [
-        ("MC-3008: High-Perm (y=-4.77, z*=14 Å, bar=3.3)", "NCUGGGFDJITBBW-UHFFFAOYSA-N", 14.0),
-        ("MC-0141: Chameleonic bRo5 (y=-4.72, TPSA=242, bar=11.1)", "CFXBLGFMQUFLKS-FUEDQDKVSA-N", 16.5),
-        ("MC-4998: Lipophilic Core Trap (y=-7.23, z*=0 Å, G=-7.0)", "VMIRBALVRWLFJW-UHFFFAOYSA-N", 0.0),
-        ("MC-2692: High-Barrier Polar (y=-7.52, TPSA=186, bar=23.4)", "DCLUILIEUMFEIT-UHFFFAOYSA-N", 18.0),
+        ("<b>MC-3008: High-Perm</b><br>y = −4.77 | z* = 14 Å | bar = 3.3", "NCUGGGFDJITBBW-UHFFFAOYSA-N", 14.0),
+        ("<b>MC-0141: Chameleonic bRo5</b><br>y = −4.72 | TPSA = 242 | bar = 11.1", "CFXBLGFMQUFLKS-FUEDQDKVSA-N", 16.5),
+        ("<b>MC-4998: Lipophilic Core Trap</b><br>y = −7.23 | z* = 0 Å | G(0) = −7.0", "VMIRBALVRWLFJW-UHFFFAOYSA-N", 0.0),
+        ("<b>MC-2692: High-Barrier Polar</b><br>y = −7.52 | TPSA = 186 | bar = 23.4", "DCLUILIEUMFEIT-UHFFFAOYSA-N", 18.0),
     ]
     fig_bilayer = make_subplots(
         rows=2, cols=2,
         specs=[[{"type": "scene"}, {"type": "scene"}], [{"type": "scene"}, {"type": "scene"}]],
         subplot_titles=[e[0] for e in exemplars],
-        horizontal_spacing=0.04, vertical_spacing=0.07,
+        horizontal_spacing=0.07, vertical_spacing=0.10,
     )
     for idx, (title, ik, z_opt) in enumerate(exemplars):
         r, c = divmod(idx, 2)
@@ -161,10 +161,11 @@ def main():
         zaxis=dict(title="Bilayer z (Å)", range=[-16, 23], backgroundcolor="#f8fafc"),
         aspectmode="manual", aspectratio=dict(x=1, y=1, z=1.15),
     )
+    fig_bilayer.update_annotations(font_size=12)
     fig_bilayer.update_layout(
-        template="plotly_white", height=860,
+        template="plotly_white", height=900,
         scene=scene_cfg, scene2=scene_cfg, scene3=scene_cfg, scene4=scene_cfg,
-        margin=dict(l=10, r=40, t=55, b=20),
+        margin=dict(l=10, r=45, t=75, b=20),
     )
 
     # 2. Side-by-Side 3D Conformational Cliff Pair (MC-3451 vs MC-3443)
@@ -173,10 +174,10 @@ def main():
     fig_cliff = make_subplots(
         rows=1, cols=2, specs=[[{"type": "scene"}, {"type": "scene"}]],
         subplot_titles=(
-            f"PERMEABLE (+): MC-3451 (y = {row_a.y:.2f}, TPSA = {row_a.tpsa:.1f} Å², HA = {row_a.HA})",
-            f"IMPERMEABLE (−): MC-3443 (y = {row_b.y:.2f}, TPSA = {row_b.tpsa:.1f} Å², HA = {row_b.HA})",
+            f"<b>PERMEABLE (+): MC-3451</b><br>y = {row_a.y:.2f} | TPSA = {row_a.tpsa:.1f} Å² | HA = {row_a.HA}",
+            f"<b>IMPERMEABLE (−): MC-3443</b><br>y = {row_b.y:.2f} | TPSA = {row_b.tpsa:.1f} Å² | HA = {row_b.HA}",
         ),
-        horizontal_spacing=0.05,
+        horizontal_spacing=0.08,
     )
     for col_i, r_row in enumerate([row_a, row_b], start=1):
         o = pickle.load(open(f"{CLAUDE_ROOT}/ens/{r_row.InchiKey}.pkl", "rb"))
@@ -191,7 +192,8 @@ def main():
         zaxis=dict(title="z (Å)", backgroundcolor="#f8fafc"),
         aspectmode="data",
     )
-    fig_cliff.update_layout(template="plotly_white", height=520, scene=sc_mol, scene2=sc_mol, margin=dict(l=10, r=40, t=50, b=20))
+    fig_cliff.update_annotations(font_size=12)
+    fig_cliff.update_layout(template="plotly_white", height=540, scene=sc_mol, scene2=sc_mol, margin=dict(l=10, r=45, t=72, b=20))
 
     # 3. Interactive 3D Descriptor Space Explorer (N = 3,444)
     x_pmf = p5["v5_qm_np_bar_kT4"].values
