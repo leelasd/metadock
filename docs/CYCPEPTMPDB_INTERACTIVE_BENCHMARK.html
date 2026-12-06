@@ -3964,6 +3964,7 @@ return Plotly;
             <th data-col="3D_Combo_Cal_RMSE">3D_Combo_Cal<br><span style="font-weight:400;font-size:0.7rem;">Combo</span></th>
             <th data-col="3D_Combo_Rank">3D_Combo_Rank<br><span style="font-weight:400;font-size:0.7rem;">Combo</span></th>
             <th data-col="2D TPSA">2D TPSA<br><span style="font-weight:400;font-size:0.7rem;">2D Base</span></th>
+            <th data-col="cLogP">cLogP<br><span style="font-weight:400;font-size:0.7rem;">2D Base</span></th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -4457,7 +4458,7 @@ function renderHeatmap() {
 const tableModelCols = [
   "IMM1-GB + HCT(1.00/1.00)", "IMM1-GB PMF (0.85/0.85)", "HCT_asym1_kT40", "OBC2 (300K)",
   "Pure3D_GeoGNN_v2_SWA", "Pure3D_SVR", "PhysRes_3D_GeoGNN_v2_SWA",
-  "3D_Combo_Cal_RMSE", "3D_Combo_Rank", "2D TPSA"
+  "3D_Combo_Cal_RMSE", "3D_Combo_Rank", "2D TPSA", "cLogP"
 ];
 const pivotRows = [];
 const seriesSet = [...new Set(DATA.source_metrics.map(r => r.source_assay))];
