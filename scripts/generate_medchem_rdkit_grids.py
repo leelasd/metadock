@@ -9,6 +9,7 @@ for the standalone Medicinal Chemistry Drug Discovery Playbook:
 
 from __future__ import annotations
 
+import argparse
 import io
 import json
 from pathlib import Path
@@ -28,7 +29,7 @@ from scipy.stats import spearmanr
 # Paths & global styling
 # ---------------------------------------------------------------------------
 ROOT_OM = Path("/Users/leelasdodda/Codes/openmm-with-docking")
-ROOT_MC = Path("/Users/leelasdodda/Codes/macrcycle-preds/consolidated/results_tables")
+ROOT_MC = ROOT_OM / "scratch/medchem_review/ref_tables"
 OUT_DIR = ROOT_OM / "docs/media/medchem_playbook"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -48,6 +49,12 @@ COL_HBD = (252 / 255, 165 / 255, 165 / 255)      # #FCA5A5 Soft Coral Red (HBD N
 COL_HBA = (191 / 255, 219 / 255, 254 / 255)      # #BFDBFE Soft Sky Blue (Polar HBA / Basic N)
 COL_TRAP = (253 / 255, 230 / 255, 138 / 255)     # #FDE68A Soft Amber (Greasy Trap / Lipophilic)
 COL_GOOD = (167 / 255, 243 / 255, 208 / 255)     # #A7F3D0 Soft Mint Green (Shielded / Permeable)
+COL_RING = (226 / 255, 232 / 255, 240 / 255)     # #E2E8F0 Soft Slate (Macrocycle Ring)
+COL_ENDO_HBD = (253 / 255, 186 / 255, 116 / 255) # #FDBA74 Soft Coral-Peach (Endocyclic HBD)
+COL_EXO_HBD = (252 / 255, 165 / 255, 165 / 255)  # #FCA5A5 Soft Crimson-Rose (Exocyclic HBD)
+COL_EXO_CRIM = (244 / 255, 114 / 255, 128 / 255) # #F47280 Deeper Crimson (Exocyclic HBD contrast)
+COL_MINT = (167 / 255, 243 / 255, 208 / 255)     # #A7F3D0 Soft Mint (N-Me / Ester Cap)
+COL_PURP = (221 / 255, 214 / 255, 254 / 255)     # #DDD6FE Soft Lavender (Sulfonamide / Basic)
 
 
 # ---------------------------------------------------------------------------
@@ -445,7 +452,7 @@ def build_figM4(df: pd.DataFrame):
             "delta_sub": "Δy = −1.51 log units",
             "delta_body": (
                 "2D TPSA: Tie (0.0)\n"
-                "Claude GNN: Inverted (−0.01)\n"
+                "Standard 3D-GNN: Inverted (−0.01)\n"
                 "Our HCT_asym1: +1.78 kcal/mol\n"
                 "PhysRes 3D-GNN: Correct!"
             ),
@@ -461,7 +468,7 @@ def build_figM4(df: pd.DataFrame):
             "add_stereo": True,
         },
         {
-            "row_title": "Row 2 — Basic Amine / Dication Cliff (Strategy B Series, n = 20)",
+            "row_title": "Row 2 — Basic Amine / Dication Cliff (Scaffold Series, n = 20)",
             "left_id": "MC-2237",
             "right_id": "MC-3384",
             "delta_big": "125× Drop",
@@ -471,7 +478,7 @@ def build_figM4(df: pd.DataFrame):
                 "vs. Dication (q74 = +2)\n"
                 "Series Rank (n = 20):\n"
                 "IMM1-GB PMF: ρ = +0.685\n"
-                "Claude GNN:  ρ = −0.649"
+                "Standard 3D-GNN: ρ = −0.649"
             ),
             "left_sub": lambda r: f"y = {r['y']:.2f}  |  q74 = +{int(r['q74'])}  |  TPSA = {r['tpsa']:.1f}  |  cLogP = {r['clogp']:.2f}  |  PMF = {r['v5_qm_np_bar_kT4']:.2f}",
             "right_sub": lambda r: f"y = {r['y']:.2f}  |  q74 = +{int(r['q74'])}  |  TPSA = {r['tpsa']:.1f}  |  cLogP = {r['clogp']:.2f}  |  PMF = {r['v5_qm_np_bar_kT4']:.2f}",
@@ -485,7 +492,7 @@ def build_figM4(df: pd.DataFrame):
             "add_stereo": False,
         },
         {
-            "row_title": "Row 3 — Right-Side-of-Bell-Curve Lipophilic Trap Cliff (Strategy B Series, n = 73)",
+            "row_title": "Row 3 — Right-Side-of-Bell-Curve Lipophilic Trap Cliff (Scaffold Series, n = 73)",
             "left_id": "MC-2970",
             "right_id": "MC-3387",
             "delta_big": "385× Drop",
@@ -835,16 +842,773 @@ def build_figM5(df: pd.DataFrame, sb: pd.DataFrame, tax: dict):
     }
 
 
+def render_mol_custom_atoms(
+    mol: Chem.Mol,
+    atom_colors: dict[int, tuple[float, float, float]],
+    bond_colors: dict[int, tuple[float, float, float]] | None = None,
+    width: int = 1100,
+    height: int = 620,
+    add_stereo: bool = False,
+    highlight_radius: float = 0.36,
+    bond_width: float = 2.6,
+    template_mol: Chem.Mol | None = None,
+) -> Image.Image:
+    """Render RDKit molecule with explicit per-atom/per-bond highlight maps."""
+    mol_c = Chem.Mol(mol)
+    rdDepictor.SetPreferCoordGen(True)
+    if template_mol is not None:
+        try:
+            rdDepictor.GenerateDepictionMatching2DStructure(mol_c, template_mol)
+        except Exception:
+            rdDepictor.Compute2DCoords(mol_c)
+    else:
+        rdDepictor.Compute2DCoords(mol_c)
+
+    if bond_colors is None:
+        bond_colors = {}
+        for bond in mol_c.GetBonds():
+            a1, a2 = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
+            if a1 in atom_colors and a2 in atom_colors and atom_colors[a1] == atom_colors[a2]:
+                bond_colors[bond.GetIdx()] = atom_colors[a1]
+
+    mol_draw = rdMolDraw2D.PrepareMolForDrawing(mol_c, kekulize=True)
+    drawer = rdMolDraw2D.MolDraw2DCairo(width, height)
+    opts = drawer.drawOptions()
+    opts.clearBackground = True
+    opts.setBackgroundColour((1.0, 1.0, 1.0, 1.0))
+    opts.bondLineWidth = bond_width
+    opts.highlightRadius = highlight_radius
+    opts.fillHighlights = True
+    opts.continuousHighlight = True
+    opts.padding = 0.05
+    opts.addStereoAnnotation = add_stereo
+    opts.minFontSize = 18
+    opts.maxFontSize = 34
+    opts.annotationFontScale = 0.72
+
+    drawer.DrawMolecule(
+        mol_draw,
+        highlightAtoms=list(atom_colors.keys()),
+        highlightAtomColors=atom_colors,
+        highlightBonds=list(bond_colors.keys()),
+        highlightBondColors=bond_colors,
+    )
+    drawer.FinishDrawing()
+    return Image.open(io.BytesIO(drawer.GetDrawingText())).convert("RGBA")
+
+
+def get_macrocycle_ring_atoms(mol: Chem.Mol) -> set[int]:
+    """Return atom indices belonging to the largest macrocycle ring (>=12 atoms)."""
+    ri = mol.GetRingInfo()
+    atom_rings = ri.AtomRings()
+    if not atom_rings:
+        return set()
+    # Combine rings of size >= 12, or fallback to largest ring
+    macro_rings = [set(r) for r in atom_rings if len(r) >= 12]
+    if macro_rings:
+        return max(macro_rings, key=len)
+    return set(max(atom_rings, key=len))
+
+
+def compute_pair_mcs_and_diffs(
+    smi_a: str,
+    smi_b: str,
+    col_a: tuple[float, float, float],
+    col_b: tuple[float, float, float],
+    any_bonds: bool = False,
+    complete_rings: bool = True,
+):
+    """Compute MCS template and highlight maps for the changed region of a matched pair."""
+    mol_a = Chem.MolFromSmiles(smi_a)
+    mol_b = Chem.MolFromSmiles(smi_b)
+    bond_cmp = rdFMCS.BondCompare.CompareAny if any_bonds else rdFMCS.BondCompare.CompareOrderExact
+    res = rdFMCS.FindMCS(
+        [mol_a, mol_b],
+        ringMatchesRingOnly=True,
+        completeRingsOnly=complete_rings,
+        bondCompare=bond_cmp,
+        timeout=5,
+    )
+    if (not res or res.numAtoms < min(mol_a.GetNumAtoms(), mol_b.GetNumAtoms()) * 0.45) and complete_rings:
+        res = rdFMCS.FindMCS(
+            [mol_a, mol_b],
+            ringMatchesRingOnly=True,
+            completeRingsOnly=False,
+            bondCompare=bond_cmp,
+            timeout=5,
+        )
+    core = None
+    match_a: set[int] = set()
+    match_b: set[int] = set()
+    if res and res.numAtoms >= 6:
+        core = Chem.MolFromSmarts(res.smartsString)
+        rdDepictor.SetPreferCoordGen(True)
+        rdDepictor.Compute2DCoords(core)
+        ma = mol_a.GetSubstructMatch(core)
+        mb = mol_b.GetSubstructMatch(core)
+        if ma and mb:
+            match_a = set(ma)
+            match_b = set(mb)
+
+    diff_a = {i for i in range(mol_a.GetNumAtoms()) if i not in match_a}
+    diff_b = {i for i in range(mol_b.GetNumAtoms()) if i not in match_b}
+
+    is_stereo_pair = (len(diff_a) == 0 and len(diff_b) == 0)
+    ac_a: dict[int, tuple[float, float, float]] = {}
+    ac_b: dict[int, tuple[float, float, float]] = {}
+
+    if is_stereo_pair:
+        # Highlight changed stereocenters (or all chiral centers if mapping differs)
+        ch_a = dict(Chem.FindMolChiralCenters(mol_a, includeUnassigned=False))
+        ch_b = dict(Chem.FindMolChiralCenters(mol_b, includeUnassigned=False))
+        # Map atoms via canonical rank or MCS match order
+        ma = mol_a.GetSubstructMatch(core) if core else tuple(range(mol_a.GetNumAtoms()))
+        mb = mol_b.GetSubstructMatch(core) if core else tuple(range(mol_b.GetNumAtoms()))
+        changed_found = False
+        for ia, ib in zip(ma, mb):
+            if ia in ch_a and ib in ch_b and ch_a[ia] != ch_b[ib]:
+                ac_a[ia] = col_a
+                ac_b[ib] = col_b
+                changed_found = True
+        if not changed_found:
+            for ia in ch_a:
+                ac_a[ia] = col_a
+            for ib in ch_b:
+                ac_b[ib] = col_b
+    else:
+        # Include immediate attachment atom when a side differs by only 1 atom (e.g. N-Me / O-Me)
+        for ia in diff_a:
+            ac_a[ia] = col_a
+        for ib in diff_b:
+            ac_b[ib] = col_b
+        if 0 < len(diff_b) <= 3:
+            for ib in list(diff_b):
+                for nb in mol_b.GetAtomWithIdx(ib).GetNeighbors():
+                    if nb.GetAtomicNum() in (7, 8, 16):
+                        ac_b[nb.GetIdx()] = col_b
+                        # Highlight corresponding heteroatom on mol_a
+                        if core:
+                            ma = mol_a.GetSubstructMatch(core)
+                            mb = mol_b.GetSubstructMatch(core)
+                            if nb.GetIdx() in mb:
+                                pos = mb.index(nb.GetIdx())
+                                ac_a[ma[pos]] = col_a
+        if len(diff_a) > 0 and len(ac_b) == 0:
+            # Highlight attachment atom(s) on mol_b where mol_a's extra substituent attached
+            if core:
+                ma = mol_a.GetSubstructMatch(core)
+                mb = mol_b.GetSubstructMatch(core)
+                for ia in list(diff_a):
+                    for nb in mol_a.GetAtomWithIdx(ia).GetNeighbors():
+                        if nb.GetIdx() in ma:
+                            pos = ma.index(nb.GetIdx())
+                            ac_b[mb[pos]] = col_b
+                            for nb2 in mol_b.GetAtomWithIdx(mb[pos]).GetNeighbors():
+                                if nb2.GetAtomicNum() == 6 and nb2.GetDegree() == 1:
+                                    ac_b[nb2.GetIdx()] = col_b
+
+    return mol_a, mol_b, core, ac_a, ac_b, is_stereo_pair
+
+
+# ---------------------------------------------------------------------------
+# Figure M_R1: 2x3 RDKit Chemotype & Macrocycle Ring Gallery
+# ---------------------------------------------------------------------------
+def build_figM_R1():
+    review_dir = ROOT_OM / "scratch/medchem_review"
+    master = json.loads((review_dir / "MASTER_CHEMISTRY_FINDINGS.json").read_text())
+    exemplars = master["headline_findings"]["B_taxonomy_summary"]["chemotype_exemplars"]
+
+    card_styles = [
+        ("A. Compact Non-Peptidic", "#0F766E", "#CCFBF1", "#0F766E", "≤1 amide; low TPSA & fast flux"),
+        ("B. Semi-Peptidic (Rzepiela Core)", "#2563EB", "#DBEAFE", "#1D4ED8", "2 amides; balanced oral bRo5 core"),
+        ("C. Unmethylated Cyclic Peptide", "#DC2626", "#FEE2E2", "#B91C1C", "≥3 amides, 0 N-Me; high HBD wall"),
+        ("D. N-Methylated Cyclic Peptide", "#7C3AED", "#EDE9FE", "#6D28D9", "≥3 amides, ≥1 N-Me; dominant CycPept class"),
+        ("E. Depsipeptide / Macrolactone", "#D97706", "#FEF3C7", "#B45309", "Ester O replaces amide N–H cap"),
+        ("F. Sulfonamide Macrocycle", "#475569", "#F1F5F9", "#334155", "Tetrahedral SO₂ kink; 0 HBD scaffold"),
+    ]
+
+    fig = plt.figure(figsize=(18.0, 11.4), dpi=300)
+    fig.text(
+        0.50, 0.968,
+        "Macrocycle Chemical Space: Six Representative Chemotype Archetypes (N = 12,114)",
+        ha="center", va="top", fontsize=20, fontweight="bold", color="#0F172A",
+    )
+    fig.text(
+        0.50, 0.935,
+        "Verified RDKit 2D Structures Highlighting Macrocycle Ring Topology, Endocyclic vs. Exocyclic H-Bond Donors, and N-Me / Ester Caps",
+        ha="center", va="top", fontsize=11.5, color="#475569",
+    )
+
+    legend_handles = [
+        patches.Patch(facecolor="#E2E8F0", edgecolor="#64748B", lw=0.9, label="Macrocycle Ring Skeleton"),
+        patches.Patch(facecolor="#FDBA74", edgecolor="#EA580C", lw=0.9, label="Endocyclic HBD (Ring NH/OH)"),
+        patches.Patch(facecolor="#F47280", edgecolor="#BE123C", lw=0.9, label="Exocyclic HBD (Exposed NH/OH)"),
+        patches.Patch(facecolor="#A7F3D0", edgecolor="#059669", lw=0.9, label="N-Me / Ester Cap"),
+    ]
+    fig.legend(
+        handles=legend_handles, loc="upper center", bbox_to_anchor=(0.50, 0.908),
+        ncol=4, frameon=True, facecolor="#F8FAFC", edgecolor="#CBD5E1",
+        fontsize=10.5, handlelength=1.6, columnspacing=1.8,
+    )
+
+    xs = [0.020, 0.345, 0.670]
+    ys = [0.455, 0.030]
+    w, h = 0.310, 0.405
+
+    nme_pat = Chem.MolFromSmarts("[#6](=O)[#7]([CH3])")
+    ester_pat = Chem.MolFromSmarts("[#6](=O)[O;X2][#6]")
+
+    for idx, (ex, (label, border, hbg, hfg, tagline)) in enumerate(zip(exemplars, card_styles)):
+        row, col = divmod(idx, 3)
+        ax = fig.add_axes([xs[col], ys[row], w, h])
+        draw_rounded_card(ax, border_color=border, header_bg=hbg, lw=2.0, header_frac=0.145, radius=0.025)
+        ax.text(
+            0.035, 0.920, label,
+            ha="left", va="center", fontsize=11.8, fontweight="bold", color=hfg, zorder=5,
+        )
+        ax.text(
+            0.965, 0.920, ex["id"],
+            ha="right", va="center", fontsize=10.5, fontweight="bold", color="#334155", zorder=5,
+        )
+
+        mol = Chem.MolFromSmiles(ex["smiles"])
+        ring_atoms = get_macrocycle_ring_atoms(mol)
+        ac: dict[int, tuple[float, float, float]] = {}
+        bc: dict[int, tuple[float, float, float]] = {}
+
+        # 1. Macrocycle ring in soft slate
+        for a in ring_atoms:
+            ac[a] = COL_RING
+        for b in mol.GetBonds():
+            if b.GetBeginAtomIdx() in ring_atoms and b.GetEndAtomIdx() in ring_atoms:
+                bc[b.GetIdx()] = COL_RING
+
+        # 2. N-Me amide caps and ester O caps in mint
+        for pat in (nme_pat, ester_pat):
+            if pat:
+                for m in mol.GetSubstructMatches(pat):
+                    if pat == nme_pat:
+                        # [#6](=O)[#7]([CH3]) -> m[0]=C, m[1]=O, m[2]=N, m[3]=CH3
+                        ac[m[2]] = COL_MINT
+                        ac[m[3]] = COL_MINT
+                    else:
+                        # [#6](=O)[O;X2][#6] -> m[0]=C, m[1]=O(=), m[2]=O(ester)
+                        ac[m[2]] = COL_MINT
+
+        # 3. Endocyclic vs Exocyclic HBD
+        n_endo = 0
+        n_exo = 0
+        for atom in mol.GetAtoms():
+            if atom.GetAtomicNum() in (7, 8) and atom.GetTotalNumHs() > 0:
+                if atom.GetIdx() in ring_atoms:
+                    ac[atom.GetIdx()] = COL_ENDO_HBD
+                    n_endo += 1
+                else:
+                    ac[atom.GetIdx()] = COL_EXO_CRIM
+                    n_exo += 1
+
+        # Refresh bonds where endpoints match high-priority colors
+        for b in mol.GetBonds():
+            a1, a2 = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
+            if a1 in ac and a2 in ac and ac[a1] == ac[a2]:
+                bc[b.GetIdx()] = ac[a1]
+
+        pil_img = render_mol_custom_atoms(
+            mol, ac, bc, width=1080, height=640, highlight_radius=0.38, bond_width=2.5,
+        )
+        place_pil_in_axes(fig, ax, pil_img, (0.03, 0.245, 0.94, 0.585), zorder=4)
+
+        m1 = f"MW {ex['mw']:.0f}  |  Ring {int(ex['ring'])}  |  TPSA {ex['tpsa']:.1f} Å²  |  cLogP {ex['clogp']:.2f}"
+        m2 = f"PAMPA Log Peff = {ex['y']:.2f}   |   HBD = {int(ex['hbd'])} (Endo {n_endo}, Exo {n_exo})"
+        ax.text(0.50, 0.205, m1, ha="center", va="center", fontsize=9.2, fontweight="bold", color="#0F172A", zorder=5)
+        ax.text(0.50, 0.145, m2, ha="center", va="center", fontsize=9.2, color="#334155", zorder=5)
+
+        badge = patches.FancyBboxPatch(
+            (0.035, 0.028), 0.93, 0.085,
+            boxstyle="round,pad=0.0,rounding_size=0.018",
+            facecolor="#F8FAFC", edgecolor="#CBD5E1", linewidth=1.1, zorder=4,
+        )
+        ax.add_patch(badge)
+        ax.text(
+            0.50, 0.070, f"{tagline}  (n = {ex['n_in_12114']:,} in 12,114)",
+            ha="center", va="center", fontsize=8.8, fontweight="bold", color=hfg, zorder=5,
+        )
+
+    out_path = OUT_DIR / "figM_R1_chemotype_ring_gallery.png"
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# Figure M_R2: 4x2 MCS-Aligned RDKit MMP Atlas (Works vs Backfires)
+# ---------------------------------------------------------------------------
+def build_figM_R2():
+    review_dir = ROOT_OM / "scratch/medchem_review"
+    ex = json.loads((review_dir / "mmp_exemplars.json").read_text())
+    clean_by_id = pd.read_csv(ROOT_MC / "clean.csv").set_index("ID")
+
+    def pick_role(key: str, role: str) -> dict:
+        for item in ex[key]:
+            if item["role"] == role:
+                return item
+        raise KeyError(f"{role} not found in {key}")
+
+    def make_exact_pair(from_id: str, to_id: str) -> dict:
+        rf = clean_by_id.loc[from_id]
+        rt = clean_by_id.loc[to_id]
+        return {
+            "from_id": from_id,
+            "to_id": to_id,
+            "from_smiles": rf["smiles"],
+            "to_smiles": rt["smiles"],
+            "y_from": float(rf["y"]),
+            "y_to": float(rt["y"]),
+            "dy": float(rt["y"] - rf["y"]),
+            "clogp_from": float(rf["clogp"]),
+            "clogp_to": float(rt["clogp"]),
+            "tpsa_from": float(rf["tpsa"]),
+            "tpsa_to": float(rt["tpsa"]),
+        }
+
+    rows = [
+        {
+            "title": "Row 1 — Exact Amide N-Methylation (N–H → N–Me, Single-Atom Edit)",
+            "works": pick_role("PAMPA_3444 | NH -> N-Me | All", "works_best"),
+            "works_note": "Caps exposed HBD at low cLogP (1.38 → 1.72)",
+            "back": make_exact_pair("MC-0278", "MC-0816"),
+            "back_note": "Exact NH→N-Me disrupts amide–diol H-bond shielding",
+        },
+        {
+            "title": "Row 2 — Exact Phenyl → Pyridine (Single-Atom Aryl CH → N Bioisostere)",
+            "works": pick_role("PAMPA_3444 | Ph -> Pyridine/Pyrimidine | High cLogP (>=4.5)", "works_best"),
+            "works_note": "Escapes cLogP > 5 lipid trap (5.59 → 4.98)!",
+            "back": make_exact_pair("MC-2884", "MC-2769"),
+            "back_note": "Exact Ph→4-Pyr adds desolvation cost (cLogP 4.26→3.66)",
+        },
+        {
+            "title": "Row 3 — Basic Amine Introduction (q74: 0 → +1, Tight TPSA Match)",
+            "works": pick_role("PAMPA_3444 | Charge Edit: q74 0 -> +1 | Tight Matched TPSA (|dTPSA|<=5, |dHA|<=3)", "works_best"),
+            "works_note": "Relieves lipophilic excess (cLogP 4.33 → 2.58)",
+            "back": pick_role("PAMPA_3444 | Charge Edit: q74 0 -> +1 | Tight Matched TPSA (|dTPSA|<=5, |dHA|<=3)", "backfires_worst"),
+            "back_note": "Direct pH 7.4 deprotonation penalty (TPSA 59 → 62)",
+        },
+        {
+            "title": "Row 4 — Exact Stereo-Matched Hydroxyl Methylation (O–H → O–Me)",
+            "works": pick_role("PAMPA_3444 | OH -> OMe | All", "works_best"),
+            "works_note": "Caps exposed OH donor (TPSA 79 → 68; 71% win rate)",
+            "back": make_exact_pair("MC-3428", "MC-3468"),
+            "back_note": "Exact [S,S,S,S] Tyr OH→OMe disrupts cyclic-peptide fold",
+        },
+    ]
+
+    fig = plt.figure(figsize=(18.5, 16.0), dpi=300)
+    fig.text(
+        0.50, 0.978,
+        "Matched Molecular Pair (MMP) Atlas: When the Same Edit Works vs. When It Backfires",
+        ha="center", va="top", fontsize=20, fontweight="bold", color="#0F172A",
+    )
+    fig.text(
+        0.50, 0.952,
+        "MCS-Aligned PAMPA Matched Pairs — Identical 2D Chemical Transformations Invert Sign Depending on Lipophilicity Regime & 3D H-Bond Shielding",
+        ha="center", va="top", fontsize=11.5, color="#475569",
+    )
+
+    # Column banners
+    for x0, txt, bg, ec, fg in [
+        (0.020, "EDIT WORKS  (+Δ Log Peff)  —  Right Context", "#ECFDF5", "#059669", "#065F46"),
+        (0.510, "EDIT BACKFIRES  (−Δ Log Peff)  —  Wrong Context", "#FEF2F2", "#DC2626", "#991B1B"),
+    ]:
+        ax_b = fig.add_axes([x0, 0.910, 0.470, 0.028])
+        ax_b.set_xlim(0, 1); ax_b.set_ylim(0, 1); ax_b.axis("off")
+        ax_b.add_patch(patches.Rectangle((0.005, 0.05), 0.99, 0.90, facecolor=bg, edgecolor=ec, lw=1.6))
+        ax_b.text(0.50, 0.50, txt, ha="center", va="center", fontsize=11.5, fontweight="bold", color=fg)
+
+    row_tops = [0.896, 0.676, 0.456, 0.236]
+    card_h = 0.184
+
+    for ridx, row in enumerate(rows):
+        yt = row_tops[ridx]
+        yb = yt - 0.026 - card_h
+        fig.text(0.50, yt - 0.004, row["title"], ha="center", va="top", fontsize=12.0, fontweight="bold", color="#1E293B")
+
+        for col_idx, (pair, note, is_works) in enumerate([
+            (row["works"], row["works_note"], True),
+            (row["back"], row["back_note"], False),
+        ]):
+            x0 = 0.020 if col_idx == 0 else 0.510
+            ax = fig.add_axes([x0, yb, 0.470, card_h])
+            border = "#0D9488" if is_works else "#DC2626"
+            hbg = "#CCFBF1" if is_works else "#FEE2E2"
+            hfg = "#0F766E" if is_works else "#B91C1C"
+            draw_rounded_card(ax, border_color=border, header_bg=hbg, lw=1.9, header_frac=0.175, radius=0.022)
+
+            dy = pair["dy"]
+            fc = 10 ** abs(dy)
+            sign_word = "Gain" if dy >= 0 else "Drop"
+            hdr_left = f"{pair['from_id']}  →  {pair['to_id']}   ({dy:+.2f} log | {fc:.0f}× {sign_word})"
+            ax.text(0.028, 0.902, hdr_left, ha="left", va="center", fontsize=10.6, fontweight="bold", color=hfg, zorder=5)
+            ax.text(0.972, 0.902, note, ha="right", va="center", fontsize=8.8, fontweight="bold", color="#334155", zorder=5)
+
+            col_b = COL_GOOD if is_works else COL_HBD
+            mol_a, mol_b, core, ac_a, ac_b, is_st = compute_pair_mcs_and_diffs(
+                pair["from_smiles"], pair["to_smiles"], COL_HBA, col_b, any_bonds=True,
+            )
+            img_a = render_mol_custom_atoms(mol_a, ac_a, width=920, height=520, add_stereo=is_st, template_mol=core, bond_width=2.6)
+            img_b = render_mol_custom_atoms(mol_b, ac_b, width=920, height=520, add_stereo=is_st, template_mol=core, bond_width=2.6)
+
+            place_pil_in_axes(fig, ax, img_a, (0.02, 0.16, 0.43, 0.64), zorder=4)
+            place_pil_in_axes(fig, ax, img_b, (0.55, 0.16, 0.43, 0.64), zorder=4)
+
+            # Center arrow + fold badge
+            ax.annotate(
+                "", xy=(0.545, 0.50), xytext=(0.455, 0.50),
+                arrowprops=dict(arrowstyle="-|>,head_width=0.30,head_length=0.45", color=border, lw=2.2),
+                zorder=6,
+            )
+            ax.text(
+                0.50, 0.61, f"{dy:+.2f}", ha="center", va="center",
+                fontsize=10.0, fontweight="bold", color=hfg,
+                bbox=dict(boxstyle="round,pad=0.18", fc=hbg, ec=border, lw=1.0), zorder=6,
+            )
+
+            # Bottom metrics under each molecule
+            ax.text(
+                0.235, 0.080,
+                f"y = {pair['y_from']:.2f}  |  cLogP {pair['clogp_from']:.2f}  |  TPSA {pair['tpsa_from']:.0f}",
+                ha="center", va="center", fontsize=8.7, fontweight="bold", color="#1E293B", zorder=5,
+            )
+            ax.text(
+                0.765, 0.080,
+                f"y = {pair['y_to']:.2f}  |  cLogP {pair['clogp_to']:.2f}  |  TPSA {pair['tpsa_to']:.0f}",
+                ha="center", va="center", fontsize=8.7, fontweight="bold", color=hfg, zorder=5,
+            )
+
+    out_path = OUT_DIR / "figM_R2_mmp_works_vs_backfires.png"
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# Figure M_R3: CycPeptMPDB Monomer Boosters/Killers + Verified Stereoisomer Cliffs
+# ---------------------------------------------------------------------------
+def build_figM_R3():
+    review_dir = ROOT_OM / "scratch/medchem_review"
+    ma = pd.read_csv(review_dir / "monomer_atlas.csv").set_index("Symbol")
+    st = json.loads((review_dir / "stereo_cliffs_analysis.json").read_text())
+
+    boosters = [
+        ("meI", "N-Me-L-Ile", "N-Me aliphatic booster", "#0F766E", "#CCFBF1"),
+        ("meF", "N-Me-L-Phe", "N-Me aromatic core (n=790)", "#0F766E", "#CCFBF1"),
+        ("Ser(tBu)", "O-tBu-L-Ser", "Masked OH ether (96% perm)", "#0F766E", "#CCFBF1"),
+        ("Pr_Gly", "N-Propyl-Gly", "Peptoid booster (+0.18 w/in)", "#0F766E", "#CCFBF1"),
+    ]
+    killers = [
+        ("Q", "L-Glutamine", "Exposed CONH₂ (4.5% perm)", "#DC2626", "#FEE2E2"),
+        ("Y", "L-Tyrosine", "Unmasked phenol OH", "#DC2626", "#FEE2E2"),
+        ("Me_Phe(3-Cl)", "N-Me-3-Cl-Phe", "Lipophilic trap (−2.28 w/in!)", "#D97706", "#FEF3C7"),
+        ("Nal", "2-Naphthyl-Ala", "Lipophilic trap (−1.03 w/in!)", "#D97706", "#FEF3C7"),
+    ]
+
+    # Pick 2 verified true diastereomer cliffs not used in figM4: MC-3459/3469 and MC-3716/3720
+    ex_by_pair = {(e["high_id"], e["low_id"]): e for e in st["top_stereoisomer_exemplars"]}
+    stereo_pairs = [
+        (
+            ex_by_pair[("MC-3459", "MC-3469")],
+            "Cliff 1 — Single-Center Diastereomer Inversion (120× Drop; TPSA = 139.9 Å²)",
+            "(S,S,S,S) vs. (S,S,S,R): 2D TPSA tied at 0.0; 3D dipole & ring fold diverge",
+        ),
+        (
+            ex_by_pair[("MC-3716", "MC-3720")],
+            "Cliff 2 — IMHB-Gating Diastereomer Switch (3.2× Drop; TPSA = 99.3 Å²)",
+            "(S,S,R) vs. (R,R,R): IMHB 0.48 → 0.00  |  3D Polar SASA 83.6 → 93.4 Å²!",
+        ),
+    ]
+
+    fig = plt.figure(figsize=(18.0, 14.5), dpi=300)
+    fig.text(
+        0.50, 0.976,
+        "Building-Block & 3D Stereochemical Determinants: CycPeptMPDB Monomers & Stereoisomer Cliffs",
+        ha="center", va="top", fontsize=19.5, fontweight="bold", color="#0F172A",
+    )
+    fig.text(
+        0.50, 0.948,
+        "Panel A: Top Permeability-Boosting vs. Dual-Tail Killing Monomers (Train-Disjoint CycPeptMPDB, N = 7,913)   |   Panel B: Identical-2D Stereoisomer Cliffs",
+        ha="center", va="top", fontsize=11.0, color="#475569",
+    )
+
+    # Panel A header
+    fig.text(
+        0.025, 0.916,
+        "A. CycPeptMPDB Monomer Structure-Permeability Atlas (Δ vs. Corpus Median −5.66; Dual-Tail Killers: Polar Desolvation [Red] & Lipid Trapping [Amber])",
+        ha="left", va="top", fontsize=11.8, fontweight="bold", color="#0F172A",
+    )
+
+    xs_m = [0.022, 0.264, 0.506, 0.748]
+    wm, hm = 0.230, 0.205
+
+    def render_monomer_row(items, y_bot, is_booster: bool):
+        for i, (sym, short_name, note, border, hbg) in enumerate(items):
+            r = ma.loc[sym]
+            ax = fig.add_axes([xs_m[i], y_bot, wm, hm])
+            draw_rounded_card(ax, border_color=border, header_bg=hbg, lw=1.9, header_frac=0.195, radius=0.026)
+            ax.text(0.04, 0.892, f"{sym} ({short_name})", ha="left", va="center", fontsize=10.3, fontweight="bold", color=border, zorder=5)
+            d_raw = float(r["delta_vs_corpus_median"])
+            ax.text(0.96, 0.892, f"Δ {d_raw:+.2f}", ha="right", va="center", fontsize=10.5, fontweight="bold", color=border, zorder=5)
+
+            smi = r["replaced_SMILES"] if pd.notna(r["replaced_SMILES"]) else r["capped_SMILES"]
+            mol = Chem.MolFromSmiles(smi)
+            ac: dict[int, tuple[float, float, float]] = {}
+            if is_booster:
+                pat_map = {
+                    "meI": ["[#7][CH3]"],
+                    "meF": ["[#7][CH3]"],
+                    "Ser(tBu)": ["COC(C)(C)C"],
+                    "Pr_Gly": ["CCC[#7]"],
+                }
+                for pat_s in pat_map.get(sym, ["[#7][CH3]"]):
+                    pat = Chem.MolFromSmarts(pat_s)
+                    if pat:
+                        for m in mol.GetSubstructMatches(pat):
+                            for idx_a in m:
+                                ac[idx_a] = COL_MINT
+            else:
+                if border == "#DC2626":
+                    # Highlight polar sidechain HBD (amide NH2 or phenolic OH)
+                    for pat_s in ["C(=O)N", "c[OH]"]:
+                        pat = Chem.MolFromSmarts(pat_s)
+                        if pat:
+                            for m in mol.GetSubstructMatches(pat):
+                                for idx_a in m:
+                                    ac[idx_a] = COL_HBD
+                else:
+                    # Highlight lipophilic halo-aryl / naphthyl trapping ring
+                    for pat_s in ["c1cccc(Cl)c1", "c1ccc2ccccc2c1"]:
+                        pat = Chem.MolFromSmarts(pat_s)
+                        if pat:
+                            for m in mol.GetSubstructMatches(pat):
+                                for idx_a in m:
+                                    ac[idx_a] = COL_TRAP
+
+            img = render_mol_custom_atoms(mol, ac, width=760, height=440, add_stereo=True, highlight_radius=0.40, bond_width=2.6)
+            place_pil_in_axes(fig, ax, img, (0.04, 0.24, 0.92, 0.54), zorder=4)
+
+            ax.text(
+                0.50, 0.175,
+                f"Med PAMPA {r['median_pampa']:.2f}  |  {r['pct_permeable_ge_m6']:.0f}% perm (n={int(r['n_peptides_disj_uncens'])})",
+                ha="center", va="center", fontsize=8.6, fontweight="bold", color="#0F172A", zorder=5,
+            )
+            ax.text(
+                0.50, 0.075, note,
+                ha="center", va="center", fontsize=8.5, fontweight="bold", color=border, zorder=5,
+            )
+
+    render_monomer_row(boosters, 0.688, is_booster=True)
+    render_monomer_row(killers, 0.466, is_booster=False)
+
+    # Panel B header
+    fig.text(
+        0.025, 0.440,
+        "B. Verified Stereoisomer Activity Cliffs (Identical 2D Graph, Formula & TPSA — 3D Conformational Shielding Flips Permeability)",
+        ha="left", va="top", fontsize=11.8, fontweight="bold", color="#0F172A",
+    )
+
+    for pidx, (ex_s, ptitle, psub) in enumerate(stereo_pairs):
+        x0 = 0.022 if pidx == 0 else 0.508
+        ax = fig.add_axes([x0, 0.032, 0.470, 0.378])
+        draw_rounded_card(ax, border_color="#334155", header_bg="#F1F5F9", lw=2.0, header_frac=0.145, radius=0.022)
+        ax.text(0.50, 0.935, ptitle, ha="center", va="center", fontsize=10.2, fontweight="bold", color="#0F172A", zorder=5)
+        ax.text(0.50, 0.878, psub, ha="center", va="center", fontsize=8.6, color="#475569", zorder=5)
+
+        mol_hi, mol_lo, core, ac_hi, ac_lo, _ = compute_pair_mcs_and_diffs(
+            ex_s["high_smiles"], ex_s["low_smiles"], COL_GOOD, COL_HBD, any_bonds=False,
+        )
+        img_hi = render_mol_custom_atoms(mol_hi, ac_hi, width=900, height=620, add_stereo=True, template_mol=core, highlight_radius=0.40, bond_width=2.5)
+        img_lo = render_mol_custom_atoms(mol_lo, ac_lo, width=900, height=620, add_stereo=True, template_mol=core, highlight_radius=0.40, bond_width=2.5)
+
+        place_pil_in_axes(fig, ax, img_hi, (0.02, 0.18, 0.43, 0.61), zorder=4)
+        place_pil_in_axes(fig, ax, img_lo, (0.55, 0.18, 0.43, 0.61), zorder=4)
+
+        # Sub-headers inside card
+        ax.text(0.235, 0.805, f"PERMEABLE (+)  —  {ex_s['high_id']}", ha="center", va="center", fontsize=9.8, fontweight="bold", color="#0F766E", zorder=5)
+        ax.text(0.765, 0.805, f"CLIFF (−)  —  {ex_s['low_id']}", ha="center", va="center", fontsize=9.8, fontweight="bold", color="#B91C1C", zorder=5)
+
+        # Center delta pill
+        ax.annotate(
+            "", xy=(0.545, 0.47), xytext=(0.455, 0.47),
+            arrowprops=dict(arrowstyle="-|>,head_width=0.30,head_length=0.45", color="#DC2626", lw=2.2),
+            zorder=6,
+        )
+        ax.text(
+            0.50, 0.565, f"−{ex_s['dy']:.2f}\n({ex_s['fold_change']:.0f}×)",
+            ha="center", va="center", fontsize=9.2, fontweight="bold", color="#B91C1C",
+            bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=1.2), zorder=6,
+        )
+
+        # Bottom metrics
+        ax.text(
+            0.235, 0.115,
+            f"y = {ex_s['y_high']:.2f}  |  IMHB = {ex_s['imhb_tight_hi']:.2f}  |  3D-PSA = {ex_s['sasa_pol_hi']:.1f} Å²",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#0F766E", zorder=5,
+        )
+        ax.text(
+            0.765, 0.115,
+            f"y = {ex_s['y_low']:.2f}  |  IMHB = {ex_s['imhb_tight_lo']:.2f}  |  3D-PSA = {ex_s['sasa_pol_lo']:.1f} Å²",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#B91C1C", zorder=5,
+        )
+        ax.text(
+            0.50, 0.042,
+            f"Identical 2D: TPSA = {ex_s['tpsa']:.1f} Å²  |  HBD = {int(ex_s['hbd'])}  |  Ring = {int(ex_s['ring'])}  |  cLogP = {ex_s['clogp']:.2f}   (Highlighted = Inverted Stereocenter)",
+            ha="center", va="center", fontsize=8.2, color="#475569", zorder=5,
+        )
+
+    out_path = OUT_DIR / "figM_R3_monomer_and_stereo_cliffs.png"
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# Figure M_R4: 2x2 MCS-Aligned Passive Winners vs. P-gp Efflux Victims
+# ---------------------------------------------------------------------------
+def build_figM_R4():
+    review_dir = ROOT_OM / "scratch/medchem_review"
+    pgp = json.loads((review_dir / "pgp_matched_pairs.json").read_text())
+    by_rank = {item["pair_rank"]: item for item in pgp["matched_pairs"]}
+
+    selected = [
+        (
+            by_rank[1],
+            "Pair 1 — Pure 3D Stereoisomer P-gp Cliff (Tanimoto = 1.00!)",
+            "17.8× ER jump from 1 stereocenter (HBD-SASA 7.9 → 13.8 Å²)",
+        ),
+        (
+            by_rank[3],
+            "Pair 2 — N-Benzyl vs. N-Methyl Amine Cliff (Tanimoto = 0.81)",
+            "121× ER jump & 17× lower A→B flux at identical TPSA 65.5 & N+O = 7",
+        ),
+        (
+            by_rank[4],
+            "Pair 3 — Crossing the N+O ≥ 8 & TPSA > 90 Efflux Cliff (T = 0.75)",
+            "12.5× ER jump: adding polar recognition atoms (N+O 7 → 9, TPSA 71 → 97)",
+        ),
+        (
+            by_rank[5],
+            "Pair 4 — Zero-HBD Polar Acceptor Recognition Cliff (T = 0.67)",
+            "10.1× ER jump even with 0 HBD (N+O 8 → 9, TPSA 92 → 101 Å²)",
+        ),
+    ]
+
+    fig = plt.figure(figsize=(18.2, 12.2), dpi=300)
+    fig.text(
+        0.50, 0.974,
+        "Passive Permeability vs. P-gp Active Efflux: Matched Caco-2 Analog Pairs",
+        ha="center", va="top", fontsize=20, fontweight="bold", color="#0F172A",
+    )
+    fig.text(
+        0.50, 0.942,
+        "All Eight Analogs Have Low Passive IMM1-GB Barriers (< 10 kcal/mol), Proving P-gp Recognition (ER > 10) Decouples From Passive Bilayer Crossing",
+        ha="center", va="top", fontsize=11.3, color="#475569",
+    )
+
+    coords = [
+        [0.020, 0.478, 0.470, 0.430],
+        [0.510, 0.478, 0.470, 0.430],
+        [0.020, 0.028, 0.470, 0.430],
+        [0.510, 0.028, 0.470, 0.430],
+    ]
+
+    for (pair, title, takeaway), box in zip(selected, coords):
+        pw = pair["passive_winner"]
+        ev = pair["efflux_victim"]
+        ax = fig.add_axes(box)
+        draw_rounded_card(ax, border_color="#334155", header_bg="#F8FAFC", lw=2.0, header_frac=0.145, radius=0.022)
+        ax.text(0.50, 0.935, title, ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0F172A", zorder=5)
+        ax.text(0.50, 0.878, takeaway, ha="center", va="center", fontsize=8.8, color="#475569", zorder=5)
+
+        mol_a, mol_b, core, ac_a, ac_b, is_st = compute_pair_mcs_and_diffs(
+            pw["smiles"], ev["smiles"], COL_GOOD, COL_HBD, any_bonds=True,
+        )
+        img_a = render_mol_custom_atoms(mol_a, ac_a, width=900, height=580, add_stereo=is_st, template_mol=core, highlight_radius=0.38, bond_width=2.5)
+        img_b = render_mol_custom_atoms(mol_b, ac_b, width=900, height=580, add_stereo=is_st, template_mol=core, highlight_radius=0.38, bond_width=2.5)
+
+        place_pil_in_axes(fig, ax, img_a, (0.02, 0.20, 0.43, 0.58), zorder=4)
+        place_pil_in_axes(fig, ax, img_b, (0.55, 0.20, 0.43, 0.58), zorder=4)
+
+        # Sub-headers
+        ax.text(0.235, 0.805, f"PASSIVE WINNER  —  {pw['id']} (ER = {pw['er_median']:.2f})", ha="center", va="center", fontsize=9.5, fontweight="bold", color="#0F766E", zorder=5)
+        ax.text(0.765, 0.805, f"P-gp TRAPPED  —  {ev['id']} (ER = {ev['er_median']:.1f})", ha="center", va="center", fontsize=9.5, fontweight="bold", color="#B91C1C", zorder=5)
+
+        # Center arrow & ER ratio pill
+        ax.annotate(
+            "", xy=(0.545, 0.48), xytext=(0.455, 0.48),
+            arrowprops=dict(arrowstyle="-|>,head_width=0.30,head_length=0.45", color="#DC2626", lw=2.2),
+            zorder=6,
+        )
+        ax.text(
+            0.50, 0.58, f"{pair['er_ratio_efflux_to_passive']:.0f}× ER\nJump",
+            ha="center", va="center", fontsize=9.0, fontweight="bold", color="#B91C1C",
+            bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=1.2), zorder=6,
+        )
+
+        # Bottom metric lines
+        ax.text(
+            0.235, 0.140,
+            f"Caco-2 A→B: {pw['y_caco2_ab']:.2f}  |  Bar: {pw['imm1_gb_barrier_kcal']:.1f} kcal/mol",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#0F766E", zorder=5,
+        )
+        ax.text(
+            0.235, 0.082,
+            f"TPSA {pw['tpsa']:.1f}  |  N+O = {int(pw['n_plus_o'])}  |  HBD = {int(pw['hbd'])}  |  cLogP {pw['clogp']:.2f}",
+            ha="center", va="center", fontsize=8.1, color="#334155", zorder=5,
+        )
+        ax.text(
+            0.765, 0.140,
+            f"Caco-2 A→B: {ev['y_caco2_ab']:.2f}  |  Bar: {ev['imm1_gb_barrier_kcal']:.1f} kcal/mol",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#B91C1C", zorder=5,
+        )
+        ax.text(
+            0.765, 0.082,
+            f"TPSA {ev['tpsa']:.1f}  |  N+O = {int(ev['n_plus_o'])}  |  HBD = {int(ev['hbd'])}  |  cLogP {ev['clogp']:.2f}",
+            ha="center", va="center", fontsize=8.1, color="#334155", zorder=5,
+        )
+
+    out_path = OUT_DIR / "figM_R4_passive_vs_pgp_efflux_pairs.png"
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+    return out_path
+
+
 def main():
-    df, sb, tax = load_verified_data()
-    p3 = build_figM3(df)
-    p4 = build_figM4(df)
-    p5, m5_stats = build_figM5(df, sb, tax)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", nargs="*", default=None, help="Subset of figures: m3 m4 m5 r1 r2 r3 r4")
+    args = parser.parse_args()
+    targets = set(x.lower() for x in args.only) if args.only else {"m3", "m4", "m5", "r1", "r2", "r3", "r4"}
+
+    generated = []
+    if targets & {"m3", "m4", "m5"}:
+        df, sb, tax = load_verified_data()
+        if "m3" in targets:
+            generated.append(build_figM3(df))
+        if "m4" in targets:
+            generated.append(build_figM4(df))
+        if "m5" in targets:
+            p5, m5_stats = build_figM5(df, sb, tax)
+            generated.append(p5)
+            print("M5 stats:", json.dumps(m5_stats, indent=2))
+    if "r1" in targets:
+        generated.append(build_figM_R1())
+    if "r2" in targets:
+        generated.append(build_figM_R2())
+    if "r3" in targets:
+        generated.append(build_figM_R3())
+    if "r4" in targets:
+        generated.append(build_figM_R4())
+
     print("Generated:")
-    print(" ", p3)
-    print(" ", p4)
-    print(" ", p5)
-    print("M5 stats:", json.dumps(m5_stats, indent=2))
+    for p in generated:
+        print(" ", p)
 
 
 if __name__ == "__main__":
