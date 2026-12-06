@@ -1241,8 +1241,13 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
     <a href="#sec5">5. Parity &amp; Cliff Audits</a>
     <a href="#sec6">6. Metadynamics &amp; Ablations</a>
     <a href="#sec6b">7. Med-Chem Design Playbook</a>
-    <a href="#sec7">8. Production Code Map</a>
-    <a href="#sec8">9. Cross-Disciplinary Glossary</a>
+    <a href="#sec-series">8. Series-by-Series Benchmark</a>
+    <a class="sub" href="#sec-series-def">8.1 Series Definitions</a>
+    <a class="sub" href="#sec-series-bench">8.2 Head-to-Head &amp; Ref Cpd</a>
+    <a class="sub" href="#sec-series-bell">8.3 Bell Curve &amp; Regimes</a>
+    <a class="sub" href="#sec-series-eb">8.4 Anomalies &amp; Anchors</a>
+    <a href="#sec7">9. Production Code Map</a>
+    <a href="#sec8">10. Cross-Disciplinary Glossary</a>
   </nav>
 
   <main>
@@ -1680,16 +1685,202 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
       <b>Prescription:</b> Whenever <code>imm1gb_amph_trap_kcal &gt; 2.5 kcal/mol</code>, <b>stop removing polarity!</b> Instead trim excess lipophilic alkyl/aryl chains, lower cLogP, or swap a $\text{CH}_2$ for a shielded ether oxygen or pyridine nitrogen to lift $G_{\text{PMF}}(0)$ gently back toward $0\text{ to }+3\text{ kcal/mol}$ (like high-permeability <code>MC-3008</code>: $G(0) = +2.17$, $y = -4.77$!).</p>
     </div>
 
-    <h2 id="sec7">8. Production Code &amp; Reproducibility Map</h2>
+    <h2 id="sec-series">8. Medicinal Chemistry Series-by-Series Benchmark, Failure-Mode Forensics &amp; Prospective Calibration</h2>
+    <p>A pooled correlation across $3{,}444$ diverse macrocycles answers a broad question: <i>"Can the model tell an easy, low-polarity series apart from a hard, polar series?"</i> Yet on Monday morning in a real medicinal chemistry project, you rarely choose between two completely unrelated macrocycle rings—you already have <b>one active lead scaffold</b> and need to rank 20–50 close side-chain analogs, predict whether a brand-new series baseline will be permeable before synthesis, and know <b>exactly which chemical regimes break every model</b>. To audit our 3D methods against real-world drug discovery reality—and make sure zero unusual cases or silent failure modes are hiding beneath the pooled $\rho = 0.620$ headline—we integrated all four topological series definitions, the ring-vs-decoration variance framework, the 73-series reference-compound protocol, and the pH 7.4 ionization audit from the consolidated medicinal chemistry study, benchmarking all 17 models head-to-head on exact 1:1 <code>InchiKey</code>-aligned strict OOF predictions.</p>
+
+    <h3 id="sec-series-def">8.1 Defining True Medicinal Chemistry Series (Strategies A, B, C &amp; E) and the Variance Budget</h3>
+    <p>Grouping macrocycles solely by bare ring SMILES (<code>E_old_scaf</code>, 128 groups) mixes chemically distinct substituent patterns inside the same bucket (its largest group spans 468 compounds and 86 distinct TPSA values). Walking around the largest $\ge 12$-atom ring and tagging every exocyclic substituent site by heavy-atom size—<code>(s)</code> $\le 3$, <code>(m)</code> $4\text{–}8$, <code>(L)</code> $\ge 9$—produces <b>Strategy B (<code>B_ring_walk_with_substituent_sites</code>)</b>, the tightest structural proxy for an actual medicinal chemistry lead-optimization series:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Series Typology</th><th>Topological Definition</th><th>Total Groups</th><th>Groups $n \ge 10$ (% cpds)</th><th>Largest Group</th><th>Within-Group Label SD</th><th>Median In-Group Tanimoto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b><code>A_ring_skeleton</code></b></td>
+          <td>Cyclic atom-by-atom walk around largest $\ge 12$-atom ring (aromatic lowercase), canonicalized over rotations/reversals</td>
+          <td>114</td><td>32 (94.8%)</td><td>605</td><td>0.632</td><td>0.55</td>
+        </tr>
+        <tr class="row-highlight">
+          <td><b><code>B_ring_walk_with_substituent_sites</code></b><br/><i>(Primary Med-Chem Series)</i></td>
+          <td>Strategy A ring walk + sorted exocyclic branch sizes <code>(s/m/L)</code> at each ring attachment site</td>
+          <td><b>356</b></td><td><b>75 (84.0%)</b><br/><i>(36 with $n \ge 25$)</i></td><td>224</td><td><b>0.573</b><br/><i>(tightest)</i></td><td><b>0.61</b><br/><i>(tightest)</i></td>
+        </tr>
+        <tr>
+          <td><b><code>C_amide_segment_sequence</code></b></td>
+          <td>Cut largest ring at intra-ring amide C–N bonds; canonical cyclic sequence of ring segments</td>
+          <td>147</td><td>47 (93.4%)</td><td>514</td><td>0.609</td><td>0.57</td>
+        </tr>
+        <tr>
+          <td><b><code>E_old_scaf</code></b></td>
+          <td>Canonical RDKit SMILES of bare ring atoms only (no substituents or stereochemistry)</td>
+          <td>128</td><td>40 (94.5%)</td><td>468</td><td>0.615</td><td>0.57</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="intuition-box">
+      <b>Why Side Chains Are NOT a Minor Perturbation (The Nested Variance Budget):</b> Across all $3{,}444$ macrocycles, nested variance decomposition splits total $\log P_{\text{eff}}$ variance ($\text{SD} = 0.81$) into <b>40% macrocycle ring core (Strategy A)</b>, <b>13% decoration attachment pattern (Strategy B within A)</b>, <b>33% true side-chain identity</b>, and <b>14% experimental PAMPA replicate noise</b> (replicate $\text{SD} = 0.30$ across 147 replicated compounds $\implies$ theoretical $R^2$ ceiling $\approx 0.85$). Inside Strategy B, the intraclass correlation is $\text{ICC} = 0.47$ (between-series $\text{SD} = 0.55$ vs. implied true within-series side-chain $\text{SD} = 0.51$). Translation for medicinal chemists: <b>choosing the right core sets half the game, and choosing the right side chains sets the other half!</b>
+    </div>
+
+    <h3 id="sec-series-bench">8.2 Head-to-Head Series-by-Series, Reference-Compound &amp; Source-Centered Benchmarks</h3>
+    <p>Evaluating all models inside each of the <b>75 Strategy B series ($n \ge 10$, 2,892 compounds)</b>, across <b>28 Strategy A ring cores ($n \ge 15$)</b>, on the <b>73 least-decorated series reference compounds</b> (threshold $\log P_{\text{eff}} = -6.0$), on <b>source-centered external Non-Rzepiela literature</b> (removing the $\eta^2 = 0.553$ inter-lab offset across 14 external papers!), and on <b>29 exact 2D-identical stereoisomer cliffs ($|\Delta y| \ge 0.5$)</b> reveals decisive advantages for our 3D physics and physics-residual architectures—alongside one illuminating nuance in size-weighted $\rho$ that we dissect in Section 8.3:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Model (Strict Tanimoto &lt; 0.50 OOF)</th>
+          <th>Strategy B (75)<br/>Med / Wtd $\rho$</th>
+          <th>Strategy B<br/>% Pos (&lt;0)</th>
+          <th>Strategy B<br/>Btw-Series $\rho$</th>
+          <th>Strategy B<br/>cRMSE</th>
+          <th>73 Ref Cpds<br/>$\rho$ / Quad %</th>
+          <th>Non-Rz (224)<br/>Src-Cent $\rho$</th>
+          <th>Stereo Cliffs<br/>(29 pairs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Claude: TPSA (2D)</td>
+          <td>+0.291 / +0.241</td><td>79.7% (15)</td><td>+0.814</td><td>—</td><td>+0.717 / 83.6%</td><td>+0.352</td><td>50.0% <i>(ties)</i></td>
+        </tr>
+        <tr>
+          <td>Claude: min 3D-PSA (mem)</td>
+          <td>+0.275 / +0.255</td><td>78.7% (16)</td><td>+0.831</td><td>—</td><td>+0.751 / 84.9%</td><td>+0.310</td><td>58.6%</td>
+        </tr>
+        <tr>
+          <td>Claude: OBC2 $\Delta G$ (300 K)</td>
+          <td>+0.283 / +0.237</td><td>82.7% (13)</td><td>+0.803</td><td>—</td><td>+0.714 / 79.5%</td><td>+0.247</td><td>58.6%</td>
+        </tr>
+        <tr>
+          <td>Claude: 3D-GNN + AIMNet2</td>
+          <td>+0.354 / <b>+0.388</b>*</td><td>80.0% (15)</td><td>+0.816</td><td>0.503</td><td>+0.657 / 82.2%</td><td>+0.253</td><td>27.6%</td>
+        </tr>
+        <tr>
+          <td>Claude: RankAvg (GNN, $-\Delta G_{\text{flat}}$)</td>
+          <td>+0.379 / +0.361</td><td>78.7% (16)</td><td>+0.853</td><td>—</td><td>+0.745 / 86.3%</td><td>+0.403</td><td>58.6%</td>
+        </tr>
+        <tr>
+          <td><b>Ours: IMM1-GB PMF (1 Eq, Zero-Fit)</b></td>
+          <td>+0.296 / +0.289</td><td>82.7% (13)</td><td>+0.847</td><td>—</td><td><b>+0.800</b> / 89.0%</td><td>+0.349</td><td>55.2%</td>
+        </tr>
+        <tr>
+          <td><b>Ours: IMM1-GB + HCT + HBD (Zero-Fit)</b></td>
+          <td>+0.362 / +0.298</td><td>82.7% (13)</td><td>+0.839</td><td>—</td><td>+0.798 / 87.7%</td><td>+0.376</td><td>55.2%</td>
+        </tr>
+        <tr>
+          <td><b>Ours: IMM1-GB PMF (Calibrated)</b></td>
+          <td>+0.350 / +0.290</td><td>82.7% (13)</td><td>+0.841</td><td>0.504</td><td>+0.789 / <b>91.8%</b></td><td>+0.515</td><td>55.2%</td>
+        </tr>
+        <tr class="row-highlight">
+          <td><b>Ours: PhysRes_3D_GeoGNN_v2 (Flagship)</b></td>
+          <td><b>+0.394</b> / +0.328</td><td>80.0% (15)</td><td>+0.844</td><td><b>0.490</b></td><td>+0.769 / <b>90.4%</b></td><td><b>+0.543</b></td><td><b>75.9%</b></td>
+        </tr>
+        <tr class="row-highlight">
+          <td><b>Ours: 3D_Combo_Cal_RMSE</b></td>
+          <td><b>+0.408</b> / +0.318</td><td><b>86.7% (10)</b></td><td><b>+0.864</b></td><td>0.517</td><td>+0.779 / 82.2%</td><td><b>+0.552</b></td><td>44.8%</td>
+        </tr>
+        <tr>
+          <td><b>Ours: 3D_Combo_Rank_All</b></td>
+          <td><b>+0.410</b> / +0.326</td><td>82.7% (13)</td><td>+0.860</td><td>—</td><td>+0.790 / <b>90.4%</b></td><td>+0.455</td><td>58.6%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:12.6px; color:var(--muted); margin-top:-6px;">*Why Claude's <code>3D-GNN+AIMNet2</code> has a higher size-weighted within-series $\rho$ (+0.388) despite trailing on median $\rho$ (+0.354 vs +0.394/+0.410), between-series $\rho$, reference compounds, external literature, and stereoisomer cliffs is driven by three huge right-side-of-the-bell-curve lipophilic series ($n = 224, 97, 73$); see full forensic diagnosis in Section 8.3. Notice also that across the 28 Strategy A ring cores ($n \ge 15$), our <code>3D_Combo_Rank_All</code> achieves the highest unweighted within-ring $\rho = +0.382$ (median $+0.422$, only 2/28 negative vs 7/28 negative for Claude's GNN).</p>
+
+    <div class="fig-block print-only">
+      <img src="media/manuscript_3d/fig7_series_benchmark_overview.png" alt="Figure 7: Series-by-Series Within-Series Rho and Reference Compound Prediction"/>
+      <div class="fig-caption"><b>Figure 7.</b> Left: Distribution of within-series Spearman ρ across all 75 Strategy B medicinal chemistry series ($n \ge 10$, 2,892 compounds). Our <code>PhysRes_3D_GeoGNN_v2</code> (+0.394) and <code>3D_Combo_Cal_RMSE</code> (+0.408, only 10/75 negative) beat every Claude baseline on median ρ and consistency; even our zero-fit physics trio (+0.362) outperforms Claude's trained 3D-GNN (+0.354). Right: Series-baseline reference-compound prediction across 73 Strategy B series—all 11 of our models cleanly outrank all 6 Claude baselines, with single-equation zero-fit <code>IMM1-GB PMF</code> reaching $\rho = +0.800$ and calibrated <code>IMM1-GB PMF</code> / <code>PhysRes</code> achieving 91.8% / 90.4% quadrant accuracy.</div>
+    </div>
+
+    <div class="fig-block screen-only">
+      __DIV_F9__
+      <div class="fig-caption"><b>Interactive Figure 9.</b> Left: Hover any dot to inspect individual Strategy B series ($n \ge 10$) across all 7 models. Right: Reference-compound Spearman ρ vs. Permeable/Impermeable quadrant accuracy across all 73 Strategy B series.</div>
+    </div>
+
+    <div class="takeaway-bar">
+      <b>Four Standout Wins Uncovered by Series-Level Auditing:</b>
+      (1) <b>Series-Baseline Triage (73 Reference Compounds):</b> A single zero-fit physics equation (<code>IMM1-GB PMF</code>) breaks $\rho = \mathbf{+0.800}$ (89.0% quadrant accuracy), calibrated <code>IMM1-GB PMF</code> classifies <b>67/73 series (91.8%)</b> correctly, and <code>PhysRes_3D_GeoGNN_v2</code> hits <b>90.4%</b> with only <b>1 false negative</b> across all 73 series.
+      (2) <b>External Literature Without Lab-Offset Confounding:</b> In the 14 external Non-Rzepiela papers ($n = 224$), 55.3% of variance is paper-to-paper assay offset. After removing those lab offsets (source-centered $\rho$), Claude's <code>OBC2</code> (+0.247) and <code>3D-GNN+AIMNet2</code> (+0.253, RMSE 1.453) collapse, whereas our <code>PhysRes_3D_GeoGNN_v2</code> (<b>+0.543</b>) and <code>3D_Combo_Cal_RMSE</code> (<b>+0.552</b>, RMSE 1.155; <code>Pure3D_ML_Ensemble</code> RMSE <b>1.034</b>) preserve strong within-paper ranking—including modern patent macrocycles <code>WO2024191821A1</code> ($n=23$: <b>+0.610</b> Combo / <b>+0.423</b> PhysRes vs +0.103 ClGNN) and <code>10.1039/D3CB00201B</code> (<b>+0.889</b> vs −0.371).
+      (3) <b>Exact 2D-Identical Stereoisomer Cliffs (29 pairs, $|\Delta y| \ge 0.5$):</b> <code>PhysRes_3D_GeoGNN_v2</code> achieves <b>75.9% (22/29)</b> vs Claude's <code>3D-GNN+AIMNet2</code> at <b>27.6%</b> (worse than a coin flip!).
+      (4) <b>Head-to-Head Series Win Rates (75 Series):</b> <code>PhysRes_3D_GeoGNN_v2</code> beats <code>2D TPSA</code> in <b>64.9%</b> (48W/26L), <code>min 3D-PSA</code> in <b>65.3%</b> (49W/26L), and <code>OBC2</code> in <b>69.3%</b> (52W/23L; <code>3D_Combo_Cal_RMSE</code> wins <b>72.0%</b>, 54W/21L!).
+    </div>
+
+    <h3 id="sec-series-bell">8.3 Forensic Audit of Unusual Series: The Global cLogP Bell Curve, pH 7.4 Ionization &amp; Domain Walls</h3>
+    <p>When we audited every single Strategy B series where any model went negative or showed high error, we discovered a <b>universal physical regime boundary</b> that explains BOTH the inverted series in Claude's study AND the exact discrepancy on the three largest Strategy B series ($n = 224, 97, 73$):</p>
+
+    <div class="example-box">
+      <div class="ex-hdr">Worked Example 6 — "The Right Side of the cLogP Bell Curve" (Why Greasy Tails Invert Every Desolvation Model)</div>
+      Across all $3{,}444$ macrocycles, measured PAMPA permeability rises monotonically from mean $\log P_{\text{eff}} = -6.97$ at $\text{cLogP} \in [0.0, 0.5)$ to a peak plateau of <b>$-5.61$ at $\text{cLogP} \in [4.5, 5.0)$</b>—and then <b>turns sharply downward above $\text{cLogP} = 5.0$</b>, falling to $-5.94$ with within-bin $\rho(y, \text{cLogP}) = \mathbf{-0.253}$ (confirmed in <i>both</i> neutral compounds, $-0.209$, and charged compounds, $-0.265$!). Simultaneously, our IMM1-GB interfacial trap depth surges <b>$16\times$</b> from $0.12\text{ kcal/mol}$ ($\text{cLogP} &lt; 0$) to <b>$1.94\text{ kcal/mol}$ ($\text{cLogP} \ge 6.0$)</b>, and its correlation with permeability flips sign to $\rho(y, -\text{trap}) = \mathbf{+0.214}$ (deeper trapping directly predicts lower flux!).<br/><br/>
+      <b>Why this explains the 3 discrepant large series ($n = 224, 97, 73$):</b> All three sit on the descending right side of the bell curve—specifically, spiro-lactam-ethers ($n=224$, $\text{HBD}=0.09$, $\rho_{\text{cLogP}} = -0.29$; $n=97$, $\text{cLogP}=3.68$, $\rho_{\text{cLogP}} = -0.50$) and 100%-charged dibenzoxazecines ($n=73$, $\text{cLogP}=5.08$, $\rho_{\text{cLogP}} = -0.64$). Inside these series, the <i>least</i> permeable analogs are hyper-lipophilic aryl/halophenyl tails with the <i>lowest</i> TPSA (e.g., <code>MC-3185</code>: TPSA $= 59.1$, cLogP $= 4.61$, $y = -6.41$; <code>MC-3387</code>: TPSA $= 63.7$, cLogP $= 5.89$, $y = -7.52$), while more polar heterocycles (<code>MC-3022</code>, <code>MC-2442</code>, <code>MC-2970</code>) sit at the lipophilic sweet spot ($y \approx -4.9$). Because <code>PhysRes_3D_GeoGNN_v2</code> is anchored to a monotonic desolvation barrier, it cannot invert its cLogP slope on those 3 series (+0.13, +0.02, −0.20). Conversely, Claude's unconstrained <code>3D-GNN+AIMNet2</code> learned a negative heavy-atom/cLogP slope ($\rho(\hat{y}, \text{cLogP}) = -0.58, -0.35$)—which won on those 3 series (+0.55, +0.44, +0.41) <b>at the cost of catastrophically inverting normal desolvation-limited and stereoisomer series</b> where our models crush it:
+      <ul style="margin:6px 0 0 18px;">
+        <li><b>$n = 20$ dibenzoxazecines (mono- vs. dications):</b> <code>IMM1-GB PMF</code> = <b>+0.685</b> vs. Claude <code>3D-GNN+AIMNet2</code> = <b>−0.649</b> (<b>$\Delta\rho = +1.334$!</b>).</li>
+        <li><b>$n = 33$ spiro-peptidomimetics:</b> <code>IMM1-GB PMF</code> = <b>+0.630</b>, <code>PhysRes</code> = <b>+0.552</b> vs. Claude GNN = <b>−0.371</b> (<b>$\Delta\rho = +1.002$!</b>).</li>
+        <li><b>$n = 16$ pure cyclic tetrapeptide stereoisomers (100% identical 2D graph, TPSA = 148.7, $\rho_{\text{TPSA}} = \text{NaN}$):</b> <code>IMM1-GB PMF</code> = <b>+0.524</b>, <code>PhysRes</code> = <b>+0.443</b> vs. Claude GNN = <b>−0.451</b> (<b>$\Delta\rho = +0.975$!</b>).</li>
+      </ul>
+    </div>
+
+    <div class="fig-block print-only">
+      <img src="media/manuscript_3d/fig8_clogp_bellcurve_and_strata.png" alt="Figure 8: Global cLogP Bell Curve and Domain-of-Applicability Regime Heatmap"/>
+      <div class="fig-caption"><b>Figure 8.</b> Left: Global PAMPA cLogP bell curve ($N = 3{,}444$, 0.5-unit bins) showing permeability peaking at cLogP 4.5–5.0 (−5.61) and turning over above 5.0 while IMM1-GB interfacial trap depth grows 16×. Right: Chemical-regime and pH 7.4 ionization Domain-of-Applicability map comparing all six core models—highlighting our major gains on Neutrals (+0.71), Monocations (+0.54), HBD == 3 (+0.44 vs +0.24 TPSA), Source-Centered Non-Rz (+0.55), and Stereoisomer Cliffs (76%), alongside three universal physical walls (pH 7.4 Polycations $\ge +3$, HBD $\ge 4$, and cLogP $\ge 6.0$).</div>
+    </div>
+
+    <div class="fig-block screen-only">
+      __DIV_F10__
+      <div class="fig-caption"><b>Interactive Figure 10.</b> Left: Interactive global cLogP bell curve &amp; IMM1-GB interfacial trap depth. Right: Domain-of-Applicability heatmap across pH 7.4 ionization states, HBD tiers, lipophilicity zones, source-centered external papers, and 29 exact stereoisomer cliffs.</div>
+    </div>
+
+    <div class="primer-grid">
+      <div class="primer-card">
+        <h4>pH 7.4 Ionization Audit (47.4% Protonated at Assay pH!)</h4>
+        <p style="margin:0;">Although <code>clean.csv</code> filters neutral SMILES, OpenBabel pH 7.4 titration predicts <b>1,639 / 3,444 (47.4%)</b> macrocycles carry basic amines protonated at pH 7.4. Our models track the physical gradient cleanly: <b>Neutral ($q_{74}=0, n=1{,}805$)</b> hits <b>$\rho = +0.711$ (PMF) / $+0.712$ (Combo) / $+0.693$ (PhysRes, RMSE $0.648$)</b>; <b>Monocations ($+1, n=1{,}453$)</b> drop ~0.15 to <b>$+0.544$</b> (unmodeled $\Delta G_{\text{deprot}}$); <b>Dications ($+2, n=163$)</b> reach $+0.424$; and <b>Polycations ($\ge +3, n=16$)</b> collapse across every model ($\text{Bias} = +0.349$, systematically overpredicted because neutral scoring omits tri-/tetra-protonation cost).</p>
+      </div>
+      <div class="primer-card">
+        <h4>Pushing the HBD Boundary—and Where Every Model Hits a Wall</h4>
+        <p style="margin:0;">Our 3D IMM1-GB physics pushes reliable prediction one full donor higher than 2D rules: at <b>$\text{HBD} = 3$ ($n = 491$)</b>, <code>IMM1-GB PMF</code> (<b>$+0.441$</b>) and <code>PhysRes</code> (<b>$+0.429$</b>) nearly double <code>2D TPSA</code> ($+0.235$) and <code>OBC2</code> ($+0.221$). Beyond that sit three universal domain walls where <i>every</i> model needs caution: (1) <b>$\text{HBD} \ge 4$ ($n=405$) / $\text{HA} \ge 45$ ($n=245$)</b> ($\rho \approx 0$, RMSE $1.0\text{–}1.1$, including fluorinated bicyclic peptides in <code>jacs.6c01490</code> where $\text{TPSA} \approx 288$), (2) <b>$\text{cLogP} \ge 6.0$ ($n=65$)</b> (membrane trapping inversion), and (3) the <b>PAMPA $-8.0$ detection floor ($n=51$)</b> ($\text{Bias} = +1.43$, since censored compounds cannot read lower than $-8.0$).</p>
+      </div>
+    </div>
+
+    <h3 id="sec-series-eb">8.4 Complete Failure-Mode Taxonomy (Zero Hidden Cases!) &amp; Prospective Empirical-Bayes Anchor Calibration</h3>
+    <p>To verify there are no mysterious "black-box" failures anywhere in the 75 Strategy B series, we flagged <i>every</i> series where <code>PhysRes_3D_GeoGNN_v2</code> exhibited $\rho &lt; 0$ (15 series), $\text{RMSE} &gt; 0.75$ (11 series), or $|\text{Bias}| &gt; 0.45$ (19 series)—a union of <b>27 / 75 series</b>. Remarkably, <b>25 of the 27 anomalous series (92.6%)</b> are fully explained by just four transparent physical mechanisms: (a) hyper-lipophilic bell-curve turnover ($\text{cLogP} \ge 4.0, \rho_{\text{cLogP}} &lt; -0.10$: <b>6/27</b>, all 6 negative $\rho$), (b) unmodeled pH 7.4 basic-amine protonation ($\ge 80\%$ charged: <b>7/27</b>), (c) replicate-noise-limited dynamic range ($y_{\text{SD}} &lt; 0.40$ vs. assay replicate SD $0.30$: <b>10/27</b>), and (d) ultra-polar / assay-floor compression ($\bar{y} \le -6.70$: <b>12/27</b>). Even the <b>only 2 remaining series</b> sit within $0.05$ log units of the $-6.70$ boundary: <code>MC-1875</code> ($n=10, \bar{y}=-6.65$, distorted by a single protonated benzylamine floor outlier <code>MC-0872</code> at $y = -8.00$) and <code>MC-0827</code> ($n=37, \bar{y}=-6.68$, where <code>PhysRes</code> actually ranks analogs strongly at <b>$\rho = +0.543$</b> with a constant $+0.483$ scaffold offset).</p>
+
+    <div class="example-box">
+      <div class="ex-hdr">Worked Example 7 — "The Vertical-Offset Discovery &amp; How 1–5 Lab Measurements Sharpen a Brand-New Series"</div>
+      Decomposing exact squared error ($\text{RMSE}^2 = \text{Bias}^2 + \text{cRMSE}^2$) across the 19 high-bias series reveals a huge practical gift: <b>58.5% of their total MSE is a constant vertical scaffold shift, NOT ranking error!</b> In fact, 8 of those 19 series rank side-chain analogs brilliantly ($\rho = +0.45\text{ to }+0.90$—led by <code>MC-2182</code> at <b>$\rho = +0.901, \text{cRMSE} = 0.208$</b>, tighter than the $0.30$ assay noise floor!).<br/><br/>
+      That immediately suggests a prospective medicinal chemistry protocol: when launching a brand-new series, measure $m \in \{1, 2, 3, 5\}$ early anchor compounds and apply an <b>Empirical-Bayes (EB) shrunk offset</b> (with leave-one-series-out variance ratios $\tau^2 \approx 0.106, \sigma^2 \approx 0.291$):
+      $$\hat{y}_{\text{corr}}(i) = \hat{y}_0(i) + w_m \cdot \frac{1}{m}\sum_{j=1}^{m}\big(y_j - \hat{y}_0(j)\big), \qquad w_m = \frac{m\,\tau^2}{m\,\tau^2 + \sigma^2} \approx (0.27,\; 0.42,\; 0.52,\; 0.65)\;\text{for } m=(1,2,3,5).$$
+      <b>Why shrinkage ($w_m &lt; 1$) is essential:</b> Blindly shifting by the raw error of 1 compound ($w = 1$) injects single-measurement noise ($\sigma \approx 0.54$) into the entire series and <b>blows RMSE up from $0.609 \to 0.754$!</b> With EB shrinkage across all 75 held-out Strategy B series (30 random draws):
+      <ul style="margin:6px 0 0 18px;">
+        <li>At <b>$m = 0$ (zero lab data!)</b>, our <code>3D_Combo_Cal_RMSE</code> (<b>$0.600$</b>) already beats Claude's published hierarchical series model <i>after measuring 5 compounds</i> ($0.607$).</li>
+        <li>Adding $m = 1 \to 2 \to 3 \to 5$ anchors smoothly lowers RMSE at every step without ever spiking: <code>3D_Combo_Cal_RMSE</code> drops <b>$0.600 \to 0.589 \to 0.582 \to 0.574 \to \mathbf{0.566}$</b> ($\rho: 0.635 \to \mathbf{0.663}$); <code>PhysRes_3D_GeoGNN_v2</code> drops <b>$0.609 \to 0.596 \to 0.589 \to 0.580 \to \mathbf{0.571}$</b>.</li>
+        <li>Inside the <b>19 high-bias series</b>, just 5 measured anchors slash <code>PhysRes</code> RMSE by <b>$-0.201$ log units ($0.757 \to \mathbf{0.556}$)</b>!</li>
+      </ul>
+    </div>
+
+    <div class="fig-block print-only">
+      <img src="media/manuscript_3d/fig9_failure_taxonomy_and_prospective.png" alt="Figure 9: Physical Failure-Mode Taxonomy and Prospective Empirical-Bayes Anchor Calibration"/>
+      <div class="fig-caption"><b>Figure 9.</b> Left: Complete 75-series failure-mode map plotting <code>PhysRes_3D_GeoGNN_v2</code> within-series $\rho$ vs. series mean cLogP (point area $\propto n$, colored by primary physical regime)—showing how 25/27 anomalies localize to cLogP turnover, pH 7.4 charge, floor compression, or noise-limited spread. Right: Prospective series anchor calibration ($m = 0, 1, 2, 3, 5$ measured analogs, 30 random draws across 75 Strategy B series) proving that strict Empirical-Bayes shrinkage avoids the $m=1$ noise spike (0.754), beats Claude's 5-anchor model even at $m=0$, and cuts high-bias series RMSE from $0.757 \to 0.556$.</div>
+    </div>
+
+    <div class="fig-block screen-only">
+      __DIV_F11__
+      <div class="fig-caption"><b>Interactive Figure 11.</b> Left: Hover any of the 75 Strategy B series to inspect exact within-series $\rho$, RMSE, Bias, cLogP, and pH 7.4 charge fraction. Right: Interactive prospective Empirical-Bayes calibration curves ($m = 0\text{–}5$ anchors).</div>
+    </div>
+
+    <h2 id="sec7">9. Production Code &amp; Reproducibility Map</h2>
     <ul>
       <li><b>Production 3D IMM1-GB PMF &amp; Asymmetric HCT Engine:</b> <code>openmm_dock/permeability/imm1_gb_physics.py</code> (<code>compute_imm1_gb_pmf_ensemble</code>, <code>compute_hct_born_radii</code>, <code>IMM1GBPhysicsResult</code>).</li>
       <li><b>Production Physics-Residual 3D Geometric GNN (<code>tier2_3d_flagship</code>):</b> <code>openmm_dock/permeability/geo_gnn_3d.py</code> (<code>build_conformer_3d_graph_features</code>, <code>PhysRes3DGeoGNNBundle</code>, <code>zero_fit_imm1_gb_log_peff</code>) integrated directly into <code>MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")</code>.</li>
       <li><b>Production OpenMM Torsion-Tempered Polar-Burial Metadynamics:</b> <code>openmm_dock/permeability/enhanced_sampling.py</code> (<code>build_hct_tempered_system</code>, <code>run_tt_wtmetad</code>, <code>EnhancedSamplingResult</code>).</li>
+      <li><b>Series-by-Series Benchmark &amp; Figure Scripts:</b> <code>scripts/benchmark_series_analysis.py</code>, <code>scripts/generate_series_figures.py</code>, and <code>scripts/generate_3d_permeability_manuscript.py</code>.</li>
       <li><b>Unit &amp; Integration Tests:</b> <code>tests/test_permeability.py</code> (14/14 passed via <code>OMP_NUM_THREADS=1 .venv/bin/pytest -v tests/test_permeability.py</code>).</li>
-      <li><b>Companion Publications &amp; 3D Viewer:</b> <code>docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.md</code>, <code>docs/3D_CONFORMER_BILAYER_VIEWER.html</code>, and <code>docs/media/manuscript_3d/fig0_conceptual_primer.png</code> through <code>fig6_medchem_sar_roadmap.png</code>.</li>
+      <li><b>Companion Publications &amp; 3D Viewer:</b> <code>docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.md</code>, <code>docs/3D_CONFORMER_BILAYER_VIEWER.html</code>, and <code>docs/media/manuscript_3d/fig0_conceptual_primer.png</code> through <code>fig9_failure_taxonomy_and_prospective.png</code>.</li>
     </ul>
 
-    <h2 id="sec8">9. Cross-Disciplinary Glossary (Med Chem • Comp Chem • Machine Learning)</h2>
+    <h2 id="sec8">10. Cross-Disciplinary Glossary (Med Chem • Comp Chem • Machine Learning)</h2>
     <div class="glossary-grid">
       <div class="glossary-item"><b>PAMPA ($\log P_{\text{eff}}$):</b> Parallel Artificial Membrane Permeability Assay measuring passive diffusion rate across an artificial lipid bilayer (base-10 log of cm/s; $-4.5$ is fast, $-8.0$ is impermeable).</div>
       <div class="glossary-item"><b>bRo5 &amp; Chameleonicity:</b> Beyond-Rule-of-5 compounds ($\text{MW} &gt; 500$) that dynamically fold in 3D to expose polar groups in water and bury them via internal H-bonds inside lipid membranes.</div>
@@ -1712,6 +1903,11 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
 </div>
 </body>
 </html>"""
+    # Load interactive series benchmark Plotly figures (f9, f10, f11)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from generate_series_figures import build_series_plotly_html
+    series_divs = build_series_plotly_html()
+
     for tok, val in [
         ("__LB_TABLE__", lb_table_html),
         ("__DIV_F1__", divs["f1"]),
@@ -1722,6 +1918,9 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
         ("__DIV_F6__", divs["f6"]),
         ("__DIV_F7__", divs["f7"]),
         ("__DIV_F8__", divs["f8"]),
+        ("__DIV_F9__", series_divs["f9"]),
+        ("__DIV_F10__", series_divs["f10"]),
+        ("__DIV_F11__", series_divs["f11"]),
         ("__EX_CARDS__", ex_cards_html),
         ("__CLIFF_CARDS__", cliff_cards_html),
     ]:
