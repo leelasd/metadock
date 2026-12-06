@@ -24,45 +24,52 @@
 
 Before introducing a single equation or neural layer, let's establish four foundational principles that tie medicinal chemistry, biophysics, and 3D machine learning together.
 
-### 0.1 What Is Passive Permeability ($\log P_{\text{eff}}$) and the PAMPA Assay?
+### 0.1 What Is Passive Permeability ($\log P_{\text{eff}}$), and How Should You Read the Numbers?
 
-To reach an intracellular target, a drug dissolved in watery blood or gut fluid must diffuse passively across the fatty lipid bilayer of a cell membrane without active transporter help. In the **PAMPA** (Parallel Artificial Membrane Permeability Assay), scientists measure how fast a compound crosses an artificial lipid membrane as an effective permeability coefficient $P_{\text{eff}}$ (in $\text{cm/s}$), reported on a base-10 logarithmic scale ($\log_{10} P_{\text{eff}}$):
+Imagine designing a potent macrocycle that binds an intracellular protein target at $1\text{ nM}$ in a biochemical assay. Before it can do anything inside a living cell, it must leave watery blood or gut fluid ($\varepsilon = 78.5$), squeeze through the fatty hydrocarbon core of a cell membrane ($\varepsilon = 2.0$, $\sim 30\text{ Å}$ thick), and re-emerge into watery cytoplasm—purely by thermal diffusion. In the **PAMPA** (Parallel Artificial Membrane Permeability Assay), scientists measure this passive crossing velocity as $P_{\text{eff}}$ (in $\text{cm/s}$), reported on a base-10 log scale ($\log_{10} P_{\text{eff}}$):
 
-- **High permeability ($\log P_{\text{eff}} \ge -5.5$):** Rapid membrane transit (e.g., $-4.7 \approx 20 \times 10^{-6}\text{ cm/s}$); favorable oral/intracellular exposure.
-- **Moderate permeability ($-6.5$ to $-5.5$):** Borderline; typically requires lead optimization.
-- **Low permeability ($\le -6.5$ to $-8.0$):** Effectively impermeable. Every **$1.0$ log-unit** difference corresponds to a **$10\times$ change in transport rate**. Many PAMPA assays cannot detect concentrations below $-8.0$, creating a **censored detection floor** (meaning a compound recorded as $-8.0$ could truly be $-8.5$ or $-9.5$).
+- **High permeability ($\log P_{\text{eff}} \ge -5.5$):** Rapid crossing (e.g., $-4.7 \approx 20 \times 10^{-6}\text{ cm/s}$); favorable oral/intracellular exposure.
+- **Moderate permeability ($-6.5$ to $-5.5$):** Borderline; benefits strongly from shielding 1–2 polar donors.
+- **Low permeability ($\le -6.5$ down to $-8.0$):** Effectively impermeable. Every **$1.0$ log-unit** difference is a **$10\times$ change in transport rate**. Below $-8.0$, receiver concentrations drop beneath LC-MS limits, creating a **censored detection floor**.
 
-### 0.2 Why Are Macrocycles "Molecular Chameleons"?
+> **Worked Example 1 — Translating $\log P_{\text{eff}}$ Into Real Crossing Speeds:**
+> Compound A (`MC-3451`, $y = -6.27$) and its stereoisomer Compound B (`MC-3443`, $y = -7.78$) differ by $\Delta y = +1.51$ log units—meaning **Compound A crosses $10^{1.51} \approx 32\times$ faster** despite sharing the *exact same* 2D formula, MW, and `TPSA = 148.7 Å²`! Comparing high-permeability `MC-0141` ($y = -4.72$) vs low-permeability `MC-2692` ($y = -7.52$), the $2.80$ log-unit gap is a **$630\times$ difference in crossing speed**.
 
-Classical small-molecule oral drugs follow Lipinski's Rule of 5 ($\text{MW} \le 500$, $\text{HBD} \le 5$, $\text{TPSA} \le 140\text{ Å}^2$). Macrocycles (12- to 30+ membered rings, typically $\text{MW} = 600\text{–}1,200$, termed **beyond-Rule-of-5** or **bRo5**) routinely violate every 2D rule yet still cross membranes—cyclosporin A being the classic example.
+### 0.2 Beyond-Rule-of-5 Macrocycles as "Molecular Chameleons" — Why Flat 2D Rules Fail
 
-**How do they do it?** Like a chameleon adapting to its background, a flexible macrocycle changes its **3D conformation** depending on its environment:
-- In **water** ($\varepsilon = 78.5$), the ring opens up so polar amide $\text{N–H}$ and $\text{C=O}$ groups form hydrogen bonds with surrounding water molecules (keeping the drug soluble).
-- Upon entering the **greasy membrane core** ($\varepsilon = 2.0$), the ring folds inward so polar donors and acceptors satisfy each other via **intramolecular hydrogen bonds (IMHBs)** while exposing hydrophobic sidechains outward.
+Classical small-molecule oral drugs obey Lipinski's Rule of 5 ($\text{MW} \le 500$, $\text{HBD} \le 5$, $\text{TPSA} \le 140\text{ Å}^2$). Macrocycles (12- to 30+ membered rings, $\text{MW} = 600\text{–}1,200$) routinely violate every 2D rule yet still cross membranes because they act as **molecular chameleons**: in water they open up so polar amide $\text{N–H}$ and $\text{C=O}$ groups hydrogen-bond with water, while upon entering the greasy membrane core they fold inward to form **intramolecular hydrogen bonds (IMHBs)** and turn hydrophobic sidechains outward like a waterproof raincoat. A flat 2D graph (`TPSA`, `cLogP`, `ECFP4`) has no idea whether a macrocycle's 3D stereochemistry allows it to fold into that raincoat!
 
-A flat 2D drawing—and 2D descriptors like `TPSA`, `cLogP`, or `ECFP4` fingerprints—cannot tell whether a macrocycle's 3D stereochemistry allows it to fold into a shielded chameleonic state!
+> **Worked Example 2 — Two Real Macrocycles That Completely Invert 2D TPSA:**
+> - **`MC-0141` (Chameleonic Winner):** 24-membered ring, 53 heavy atoms, **2D `TPSA = 241.8 Å²`** (nearly double Lipinski's ceiling!)—yet **high permeability ($y = -4.72$)** because internal H-bonds cut its core barrier in half.
+> - **`MC-4998` (Lipophilic Trap Victim):** 12-membered ring, tiny **2D `TPSA = 25.3 Å²`**—yet **terrible permeability ($y = -7.23$, $320\times$ slower than `MC-0141`!)** because it is *too greasy*, diving into a $-7.02\text{ kcal/mol}$ core well and refusing to exit into receiver water!
 
-### 0.3 What Is a Generalized Born Radius ($B_i$) in Plain English?
+### 0.3 Electrostatic Desolvation & Effective Born Radii ($B_i$) — Pocket-Calculator Intuition
 
-Moving a partially charged polar atom (charge $q_i$, such as an amide $\text{N–H}$ proton) out of water ($\varepsilon = 78.5$, which strongly stabilizes charges) into oily hydrocarbon ($\varepsilon = 2.0$, which does not) costs electrostatic **desolvation energy**. In Generalized Born (GB) theory, atom $i$'s self-desolvation penalty scales simply as:
+Moving a partially charged polar atom (charge $q_i$, like an acidic amide proton $\text{N–H}$) from water ($\varepsilon = 78.5$) into oil ($\varepsilon = 2.0$) costs electrostatic **Born desolvation energy**:
 
-$$\text{Desolvation Cost of Atom } i \;\propto\; \frac{q_i^2}{B_i}$$
+$$\Delta G_{\text{desolv}}(i) \;\approx\; 162\left(\frac{1}{2.0} - \frac{1}{78.5}\right)\frac{q_i^2}{B_i} \;\approx\; 79 \cdot \frac{q_i^2}{B_i}\;\text{ kcal/mol}$$
 
-Here, the **effective Born radius $B_i$** (in Ångströms) measures *how deeply buried atom $i$ is inside the molecule's own 3D volume*:
-- If a polar $\text{N–H}$ sticks straight out into water, its $B_i$ is **small** ($\sim 1.0\text{–}1.3\text{ Å}$) $\to$ $q_i^2/B_i$ is **huge** (stripping off its tightly bound water shell is prohibitively expensive).
-- If the macrocycle folds and surrounds that $\text{N–H}$ with hydrophobic groups or an IMHB partner, its $B_i$ becomes **large** ($\sim 2.5\text{–}4.0\text{ Å}$) $\to$ $q_i^2/B_i$ drops sharply, allowing membrane entry.
+Here **$B_i$ (the effective Born radius)** is simply a **3D burial ruler (in Å)** measuring how deeply buried atom $i$ is inside the molecule's own 3D volume: small $B_i$ = exposed to water (huge cost); large $B_i$ = buried/shielded (tiny cost).
 
-### 0.4 What Is a Potential of Mean Force $G_{\text{PMF}}(z)$?
+> **Worked Example 3 — Pocket-Calculator Proof That Shielding ONE Amide Proton Saves $>5\text{ kcal/mol}$:**
+> Take one amide proton ($q_{\text{H}} = +0.35\,e$, $q_{\text{H}}^2 = 0.1225\,e^2$):
+> - **Exposed to water ($B_i = 1.1\text{ Å}$):** $q_i^2/B_i = 0.111\text{ }e^2/\text{Å} \;\to\; \mathbf{+8.8\text{ kcal/mol}}$ penalty for dragging *one* naked proton into oil!
+> - **Folded behind an IMHB + Leu sidechain ($B_i = 2.8\text{ Å}$):** $q_i^2/B_i = 0.044\text{ }e^2/\text{Å} \;\to\; \mathbf{+3.5\text{ kcal/mol}}$—saving **$\sim 5.3\text{ kcal/mol}$** from shielding a single proton!
 
-Picture crossing a cell membrane as hiking from one valley (donor water, $z = +22\text{ Å}$) across a terrain to another valley (receiver water, $z = -22\text{ Å}$), where $z$ is distance from the membrane center:
-- **A high mountain ($G(0) \gg 0$):** Polar molecules hit an electrostatic wall in the oily core and bounce back (**polar core exclusion**).
-- **A deep canyon ($G(z) \ll 0$):** Excessively greasy molecules partition eagerly into the membrane but sink into a deep negative energy well and cannot climb back out into receiver water (**lipophilic membrane trapping**).
+### 0.4 The Three-Zone Lipid Bilayer & Potentials of Mean Force $G_{\text{PMF}}(z)$
 
-**$G_{\text{PMF}}(z)$** is simply the free-energy elevation map along membrane depth $z$, properly averaged over all 3D conformers and molecular orientations. The true rate-limiting barrier $\Delta G_{\text{PMF}}^{\ddagger}$ is the total climb from the deepest starting valley (either bulk water $0$ or an interfacial/core trap well) up to the highest peak!
+Picture crossing a cell membrane as hiking from donor water ($z = +22\text{ Å}$, elevation $0$) across a 3-zone sandwich—water ($\varepsilon = 78.5$), polar headgroup interface ($10 < |z| \le 15\text{ Å}, \varepsilon \approx 15$), and hydrocarbon core ($|z| \le 10\text{ Å}, \varepsilon = 2.0$)—to receiver water ($z = -22\text{ Å}$). **$G_{\text{PMF}}(z)$** is the free-energy elevation map along $z$, averaged over all 3D conformers and orientations. Both **tall mountains** ($G(0) \gg 0$: polar core exclusion) and **deep canyons** ($G(z) \ll 0$: lipophilic trapping) slow crossing; the winning chameleonic drug has a flat, gentle pass near $G \approx 0$.
 
-![Figure 0: First-Principles Conceptual Primer for Med Chem, Comp Chem, and ML](media/manuscript_3d/fig0_conceptual_primer.png)
+> **Five Golden Mental Models to Carry With You:**
+> 1. **3D Chameleonicity Beats 2D TPSA:** High 2D TPSA is not fatal if the ring folds into internal H-bonds (`MC-0141`: TPSA 242, $y = -4.72$).
+> 2. **The Weakest-Link HBD-H Rule:** Even one naked acidic NH/OH proton (small $B_i \to$ huge $q_i^2/B_i$) acts like a water anchor; shield or N-methylate the single worst donor first.
+> 3. **The Lipophilic Trap Paradox:** Permeability is parabolic in lipophilicity—removing polarity from a greasy macrocycle (`MC-4998`: TPSA 25, $y = -7.23$) deepens its membrane canyon and makes permeability *worse*!
+> 4. **Smooth Ensembles Beat Single Conformers:** Averaging smoothly at $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ prevents $1\text{–}2\text{ kcal/mol}$ force-field noise from collapsing weights onto one noisy conformer (62/38 vs 96/4!).
+> 5. **Anchor ML to Physics for Real Generalization:** Training a 3D neural net to predict only a shrunk ($0.40\times$) residual on top of zero-fit IMM1-GB PMF physics combines physical extrapolation with ML precision.
 
-*Figure 0 (Conceptual Primer). Visual bridge across all three disciplines: (A) Med-Chem view of 3-zone bilayer traversal, chameleonic IMHB folding, and the two failure modes; (B) Comp-Chem view of why uniform isotropic GB stalls while spatially heterogeneous IMM1-GB PMF and Born-radius shielding ($B_i$) break through; (C) ML view of how our Physics-Residual 3D Geometric GNN anchors neural residual learning onto first-principles physics.*
+![Figure 0: PaperBanana Conceptual Overview for Med Chem, Comp Chem, and ML](media/manuscript_3d/fig0_conceptual_primer.png)
+
+*Figure 0 (PaperBanana Conceptual Overview). Visual bridge across all three disciplines: (A) Med-Chem view of 3-zone bilayer traversal, chameleonic IMHB folding (`MC-0141` pass vs `MC-2692` polar exclusion & `MC-4998` lipophilic trap); (B) Comp-Chem view of spatially heterogeneous IMM1-GB PMF curves and Born-radius shielding ($B_i$); (C) ML view of our production `tier2_3d_flagship` Physics-Residual 3D Geometric GNN.*
 
 ---
 
@@ -272,12 +279,22 @@ Unite four orthogonal 3D pillars with simple fixed convex weights (zero test-set
 
 During lead optimization, `MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")` exposes diagnostic physics observables in `pred.key_physics` and prints automated recommendations in `pred.design_guidance`:
 
+![Figure 6: PaperBanana Medicinal Chemist's 3D Permeability Diagnostic & SAR Optimization Playbook](media/manuscript_3d/fig6_medchem_sar_roadmap.png)
+
+*Figure 6 (PaperBanana SAR Decision Roadmap). Visual diagnostic workflow for medicinal chemists: classify any candidate macrocycle into Polar Core Exclusion, Single-Donor HBD-H Bottleneck, Lipophilic Membrane Trap, or Chameleonic Sweet Spot and apply the matching synthetic strategy.*
+
 | Physical Failure Mode | Diagnostic Metric (`key_physics`) | Real Exemplar | What Is Happening Physically | Recommended Medicinal Chemistry Edits |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Polar Core Exclusion** | `imm1gb_pmf_barrier_kcal > 14` (and low trap) | `MC-2692` ($y = -7.52$, bar $23.4$) | Multiple unmasked polar atoms face a steep electrostatic hill entering the $\varepsilon = 2$ core. | Add an internal H-bond acceptor 4–6 bonds away, swap amide $\to$ ester/thioamide, or pre-organize a closed ring pucker via D/L-stereochemistry or $\alpha$-methylation. |
 | **2. Single-Donor HBD-H Bottleneck** | `hbd_max_q2_invB > 0.12` | `MC-3443` vs `MC-3451` ($\Delta y = +1.51$, identical TPSA) | Even one exposed acidic NH/OH hydrogen acts like a water anchor (small $B_i \to$ huge $q_i^2/B_i$). | Selectively **N-methylate** the single most exposed amide NH, flank it sterically with a branched sidechain (Leu/Val/tBu), or invert a stereocenter to fold it inward. |
 | **3. Lipophilic Membrane Trapping** | `imm1gb_amph_trap_kcal > 2.5` | `MC-4998` ($y = -7.23$, TPSA $25.3$, $G(0) = -7.02$) | Compound is *too greasy*: enters the bilayer eagerly but sinks into a deep negative energy well and cannot exit into receiver water. | **Do NOT remove more polarity!** Trim excess alkyl/aryl lipophilicity, reduce apolar SASA, or add a shielded polar handle (ether O, pyridine N) to raise $G_{\text{PMF}}(z)$ toward $0$. |
 | **✓ Chameleonic Sweet Spot** | `barrier < 11`, `trap < 1.5`, `hbd_max_q2_invB < 0.08` | `MC-0141` ($y = -4.72$, TPSA $242$), `MC-3008` ($y = -4.77$) | Opens in water for solubility, folds into shielded IMHB state in the core, and exits cleanly without trapping. | Preserve the internal H-bond network and ring stereochemistry while tuning solvent-exposed vectors for target affinity. |
+
+### Three Bench-Chemist Lead-Optimization Walkthroughs ("What Should I Synthesize Next?")
+
+- **Case Study A — "The Unshielded Polar Macrocycle" (`MC-2692`, TPSA = $186.3\text{ Å}^2$, $y = -7.52$):** `pmf_barrier_kT40 = 23.38 kcal/mol`, `trap = 0.00`. Cutting total MW won't help if donors stay exposed—remember `MC-0141` is *larger* (TPSA 242) yet crosses $630\times$ faster ($y = -4.72$, barrier $11.13$). **Prescription:** Mask the 2 highest-$q_i^2/B_i$ exposed OH/NH groups via selective O/N-methylation or a 1,5-positioned internal carbonyl acceptor until `pmf_barrier_kT40 < 12 kcal/mol`.
+- **Case Study B — "The 32× Stereoisomer Cliff" (`MC-3443` $y = -7.78$ vs `MC-3451` $y = -6.27$, identical TPSA = $148.7\text{ Å}^2$):** 2D descriptors tie exactly and Claude `strict_qmgnn` predicts the wrong sign; our zero-fit `HCT_asym1_kT40` gives $+1.78\text{ kcal/mol}$ for `MC-3451`. **Prescription:** Run a virtual D/L-stereocenter and single N-methylation scan under `HCT_asym1_kT40` ($91\%$ cliff accuracy) to fold the single exposed NH inward without sacrificing target-binding pharmacophores.
+- **Case Study C — "The Lipophilic Trap Paradox" (`MC-4998`, TPSA = $25.3\text{ Å}^2$, $y = -7.23$):** `imm1gb_amph_trap_kcal = 5.56 kcal/mol`, $G(0) = -7.02\text{ kcal/mol}$. Reflexively adding more lipophilicity makes permeability *worse* by deepening the core canyon! **Prescription:** Trim excess alkyl/aryl lipophilicity or swap a $\text{CH}_2$ for a shielded ether O / pyridine N to raise $G_{\text{PMF}}(0)$ gently back toward $0\text{ to }+3\text{ kcal/mol}$ (like `MC-3008`: $G(0) = +2.17$, $y = -4.77$).
 
 ---
 

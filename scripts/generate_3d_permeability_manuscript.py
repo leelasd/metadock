@@ -376,7 +376,9 @@ def make_conceptual_primer_fig():
 
 
 def make_static_figures(bm, lb, vecs, p2, p3, p5, metad_df, exemplars, top_cliffs):
-    make_conceptual_primer_fig()
+    # Preserve Critic-approved PaperBanana artwork for fig0_conceptual_primer.png if already present
+    if not (MEDIA_DIR / "fig0_conceptual_primer.png").exists():
+        make_conceptual_primer_fig()
     # --- FIG 1: Complete Leaderboard & Paired Bootstrap Forest Plot ---
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 7.6), gridspec_kw={"width_ratios": [1.35, 1.0]}, sharey=True)
     order = [r for r in lb if "1 scalar" not in r["name"]]
@@ -1181,6 +1183,16 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
   .glossary-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 24px; }
   .glossary-item { border:1px solid var(--border); border-radius:7px; padding:10px 12px; background:#ffffff; font-size:12.8px; line-height:1.48; }
   .glossary-item b { color:#0f766e; }
+  .example-box { background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:0 8px 8px 0; padding:13px 17px; margin:14px 0 18px; font-size:13.8px; line-height:1.58; }
+  .example-box .ex-hdr { font-weight:800; color:#92400e; margin-bottom:5px; font-size:13.8px; letter-spacing:0.01em; }
+  .golden-box { background:#f0fdfa; border:1.5px solid #5eead4; border-radius:10px; padding:16px 20px; margin:18px 0 24px; font-size:13.8px; }
+  .golden-box h4 { margin:0 0 10px; font-size:15px; color:#115e59; }
+  .golden-box ol { margin:0; padding-left:20px; }
+  .golden-box li { margin:6px 0; }
+  .case-card { border:1px solid var(--border); border-left:4px solid #0f766e; border-radius:0 9px 9px 0; padding:14px 18px; margin:14px 0 18px; background:#ffffff; font-size:13.8px; }
+  .case-card.warn { border-left-color:#c2410c; }
+  .case-card.danger { border-left-color:#dc2626; }
+  .case-card h4 { margin:0 0 8px; font-size:14.6px; color:#0f172a; }
   .static-fig img { width:100%; height:auto; display:block; margin:0 auto; }
   .print-only { display:none; }
   .print-only img { width:100%; height:auto; display:block; margin:0 auto; }
@@ -1188,25 +1200,25 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
     nav.toc, .screen-only { display:none !important; }
     .print-only { display:block !important; }
     .layout { display:block; max-width:100%; }
-    main { padding:0 4px; max-width:100%; font-size:11.8px; line-height:1.48; }
-    p, li { font-size:11.8px; }
+    main { padding:0 4px; max-width:100%; font-size:11.6px; line-height:1.48; }
+    p, li { font-size:11.6px; }
     p { margin:0 0 8px; }
-    h1 { font-size:21.5px; margin-bottom:8px; }
-    h2 { font-size:16px; margin:18px 0 8px; break-after:avoid; page-break-after:avoid; }
-    h3 { font-size:13.5px; margin:13px 0 5px; break-after:avoid; page-break-after:avoid; }
+    h1 { font-size:21px; margin-bottom:8px; }
+    h2 { font-size:15.8px; margin:18px 0 8px; break-after:avoid; page-break-after:avoid; }
+    h3 { font-size:13.2px; margin:13px 0 5px; break-after:avoid; page-break-after:avoid; }
     .kpi-grid { gap:8px; margin:10px 0 14px; break-inside:avoid; page-break-inside:avoid; }
     .kpi { padding:7px 9px; }
     .kpi .val { font-size:17px; }
     .audience-grid, .primer-grid { gap:8px; margin:10px 0 12px; }
-    .audience-card, .primer-card { padding:9px 11px; font-size:11.2px; break-inside:avoid; page-break-inside:avoid; }
+    .audience-card, .primer-card { padding:9px 11px; font-size:11.1px; break-inside:avoid; page-break-inside:avoid; }
     .abstract { padding:11px 14px; margin:10px 0 12px; break-inside:avoid; }
     .method-card { padding:11px 13px; margin:10px 0; }
-    .intuition-box, .translate-box, .takeaway-bar { padding:8px 11px; margin:7px 0 9px; font-size:11.3px; break-inside:avoid; page-break-inside:avoid; }
+    .intuition-box, .translate-box, .takeaway-bar, .example-box, .golden-box, .case-card { padding:8px 11px; margin:7px 0 10px; font-size:11.2px; break-inside:avoid; page-break-inside:avoid; }
     .eq-box { padding:7px 9px; margin:7px 0 9px; font-size:78%; overflow:visible; break-inside:avoid; page-break-inside:avoid; }
     .fig-block { padding:8px 10px; margin:10px 0 12px; break-inside:avoid; page-break-inside:avoid; }
     .cliff-card, .callout, .ex-grid, .glossary-item { break-inside:avoid; page-break-inside:avoid; }
-    .glossary-item { font-size:10.8px; padding:7px 9px; }
-    table { font-size:9.6px; margin:9px 0 12px; }
+    .glossary-item { font-size:10.7px; padding:7px 9px; }
+    table { font-size:9.5px; margin:9px 0 12px; }
     th, td { padding:4.5px 5px; }
     @page { size: letter portrait; margin: 0.48in; }
   }
@@ -1280,69 +1292,113 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
     </div>
 
     <h2 id="sec0">0. First-Principles Primer: How Macrocycles Cross Cell Membranes (And Why Standard Models Fail)</h2>
-    <p>Before diving into equations or neural network architectures, it helps to build clear physical and chemical intuition for the problem we are solving. Every modeling breakthrough in this report comes directly from understanding four foundational facts about macrocycles and cell membranes.</p>
+    <p>Most computational chemistry and machine learning papers jump straight into equations and tables, leaving bench medicinal chemists wondering: <i>"What does this actually mean for the molecule I am synthesizing on Monday morning?"</i> In this section, we build the entire conceptual foundation from scratch—using everyday physical pictures and real macrocycles from our dataset—and we will revisit these same core mental models throughout the manuscript so you can carry them effortlessly into any drug-discovery meeting.</p>
 
-    <div class="primer-grid">
-      <div class="primer-card">
-        <h4>0.1 What Is Passive Permeability ($\log P_{\text{eff}}$)?</h4>
-        <p style="margin-bottom:6px;">To reach an intracellular drug target, a drug dissolved in watery blood or gut fluid must diffuse passively across the fatty lipid bilayer of a cell membrane without active transporter help. Scientists measure this rate in the <b>PAMPA</b> (Parallel Artificial Membrane Permeability Assay) as an effective permeability coefficient $P_{\text{eff}}$ (in $\text{cm/s}$), reported on a base-10 log scale ($\log_{10} P_{\text{eff}}$):</p>
-        <ul style="margin:0; padding-left:18px;">
-          <li><b>High permeability ($\log P_{\text{eff}} \ge -5.5$):</b> Crosses rapidly; good oral/cell exposure (e.g., $-4.7$ is $\sim 20 \times 10^{-6}\text{ cm/s}$).</li>
-          <li><b>Moderate ($-6.5$ to $-5.5$):</b> Borderline; often requires optimization.</li>
-          <li><b>Low ($\le -6.5$ to $-8.0$):</b> Essentially impermeable. Each <b>$1.0$ log-unit</b> change is a <b>$10\times$ change in transport rate</b>. Many PAMPA assays cannot measure below $-8.0$, creating a <i>censored detection floor</i>.</li>
-        </ul>
-      </div>
-      <div class="primer-card">
-        <h4>0.2 Why Are Macrocycles "Molecular Chameleons"?</h4>
-        <p style="margin-bottom:6px;">Traditional small-molecule drugs obey Lipinski's Rule of 5 ($\text{MW} \le 500$, $\text{HBD} \le 5$, $\text{TPSA} \le 140\text{ Å}^2$). Macrocycles (12- to 30+ membered rings, often $\text{MW} = 600\text{–}1,200$, "beyond-Rule-of-5" or <b>bRo5</b>) routinely violate every 2D rule yet still cross membranes—cyclosporin A is the textbook example.</p>
-        <p style="margin-bottom:0;"><b>How?</b> Like a chameleon changing color, a flexible macrocycle changes its <b>3D shape</b> depending on its surroundings: in water, it opens up so polar amide $\text{N–H}$ and $\text{C=O}$ groups hydrogen-bond with water; upon entering the greasy membrane core, it folds inward so polar groups pair up into <b>intramolecular hydrogen bonds (IMHBs)</b> while exposing greasy hydrocarbon sidechains outward. A flat 2D drawing—and 2D descriptors like <code>TPSA</code> or <code>ECFP4</code>—cannot tell whether a macrocycle can fold into this shielded 3D state!</p>
-      </div>
-      <div class="primer-card">
-        <h4>0.3 What Is a Born Radius ($B_i$) in Plain English?</h4>
-        <p style="margin-bottom:6px;">Moving a partially charged polar atom (charge $q_i$, like an amide $\text{N–H}$ proton) from water (dielectric $\varepsilon = 78.5$, which strongly stabilizes charges) into oily lipid ($\varepsilon = 2.0$, which does not) costs electrostatic <b>desolvation energy</b>. In Generalized Born (GB) theory, each atom's desolvation penalty scales as:</p>
-        <p style="text-align:center; font-weight:700; color:#0f766e; margin:6px 0;">Desolvation Cost of Atom $i \;\propto\; \dfrac{q_i^2}{B_i}$</p>
-        <p style="margin-bottom:0;">Here <b>$B_i$ (the effective Born radius)</b> simply measures <i>how deeply buried atom $i$ is inside the molecule's own 3D volume</i>. If a polar $\text{N–H}$ sticks out into water, its $B_i$ is <b>small</b> ($\sim 1.0\text{–}1.3\text{ Å}$), so $q_i^2/B_i$ is <b>huge</b>—ripping away its water shell costs a fortune. If the ring folds and wraps hydrophobic atoms or an IMHB partner around that $\text{N–H}$, its $B_i$ becomes <b>large</b> ($\sim 2.5\text{–}4.0\text{ Å}$), slashing its membrane entry penalty!</p>
-      </div>
-      <div class="primer-card">
-        <h4>0.4 What Is a Potential of Mean Force $G_{\text{PMF}}(z)$?</h4>
-        <p style="margin-bottom:6px;">Think of crossing a lipid bilayer as hiking from one valley (donor water, $z = +22\text{ Å}$) over a landscape to another valley (receiver water, $z = -22\text{ Å}$), where $z$ is the distance from the membrane center:</p>
-        <ul style="margin:0; padding-left:18px;">
-          <li><b>A high mountain ($G(0) \gg 0$):</b> Polar molecules face a steep energy hill in the oily core and bounce back (<i>polar core exclusion</i>).</li>
-          <li><b>A deep canyon ($G(z) \ll 0$):</b> Overly greasy molecules love the membrane interior so much they sink into a deep negative well and cannot climb back out into receiver water (<i>lipophilic trapping</i>).</li>
-        </ul>
-        <p style="margin:6px 0 0;"><b>$G_{\text{PMF}}(z)$</b> is simply the free-energy elevation profile along $z$, properly averaged over all 3D conformers and orientations. The true rate-limiting barrier $\Delta G_{\text{PMF}}^{\ddagger}$ is the total climb from the lowest valley (either bulk water $0$ or an interfacial trap well) to the highest peak!</p>
-      </div>
+    <h3>0.1 What Is Passive Permeability ($\log P_{\text{eff}}$), and How Should You Read the Numbers?</h3>
+    <p>Imagine you have designed a potent macrocycle that binds an intracellular protein target with $1\text{ nM}$ affinity in a biochemical assay. Before that drug can do anything inside a patient's cell, it must leave the watery blood or gut fluid (dielectric constant $\varepsilon = 78.5$), squeeze through the fatty hydrocarbon interior of a cell membrane ($\varepsilon = 2.0$, about $30\text{ Å}$ thick), and re-emerge into the watery cytoplasm on the other side—all by random thermal diffusion, with no active transport protein helping it across.</p>
+    <p>In early discovery, teams measure this intrinsic passive crossing rate using <b>PAMPA</b> (Parallel Artificial Membrane Permeability Assay): a donor chamber of buffer, an artificial phospholipid membrane, and a receiver chamber of buffer. The measured transport velocity is the effective permeability coefficient $P_{\text{eff}}$ (in $\text{cm/s}$), reported on a base-10 logarithmic scale ($\log_{10} P_{\text{eff}}$):</p>
+    <ul>
+      <li><b>High permeability ($\log P_{\text{eff}} \ge -5.5$):</b> Fast crossing (e.g., $-4.7$ means $P_{\text{eff}} \approx 20 \times 10^{-6}\text{ cm/s}$). Strong candidate for oral bioavailability and intracellular target engagement.</li>
+      <li><b>Moderate permeability ($-6.5$ to $-5.5$):</b> Borderline—often shows measurable cellular activity, but benefits substantially from shielding 1–2 polar groups.</li>
+      <li><b>Low permeability ($\le -6.5$ down to $-8.0$):</b> Effectively impermeable. Because the scale is logarithmic, <b>every $1.0$ log-unit improvement is a $10\times$ faster crossing rate</b>. Below $-8.0$, the receiver concentration drops below analytical LC-MS limits, creating a <b>censored detection floor</b> at $-8.0$ (a compound reported as $-8.0$ might truly be $-8.3$ or $-10.0$).</li>
+    </ul>
+
+    <div class="example-box">
+      <div class="ex-hdr">Worked Example 1 — Translating Log P<sub>eff</sub> Into Real Crossing Speeds</div>
+      Suppose Compound A (<code>MC-3451</code> in our dataset) has $\log P_{\text{eff}} = -6.27$, while its close stereoisomer Compound B (<code>MC-3443</code>) has $\log P_{\text{eff}} = -7.78$. The difference is $\Delta \log P_{\text{eff}} = +1.51$ log units, which means <b>Compound A crosses the membrane $10^{1.51} \approx 32\times$ faster than Compound B</b>—even though both molecules have the <i>exact same molecular formula, exact same molecular weight, exact same 2D TPSA ($148.7\text{ Å}^2$), and exact same number of H-bond donors</i>! Now compare high-permeability <code>MC-0141</code> ($y = -4.72$) against low-permeability <code>MC-2692</code> ($y = -7.52$): that $2.80$ log-unit gap is a <b>$630\times$ difference in transport rate</b>.
+    </div>
+
+    <h3>0.2 Beyond-Rule-of-5 (bRo5) Macrocycles as "Molecular Chameleons" — Why Flat 2D Rules Fail</h3>
+    <p>Every medicinal chemist learns Lipinski's Rule of 5 ($\text{MW} \le 500$, $\text{HBD} \le 5$, $\text{TPSA} \le 140\text{ Å}^2$) for classic small molecules. Rigid small molecules expose roughly the same polar surface area in water and in oil, so a flat 2D drawing ("2D TPSA") predicts their desolvation penalty fairly well. Macrocycles (12- to 30+ membered rings, typically $\text{MW} = 600\text{–}1,200$) routinely break every Lipinski limit—yet natural products like cyclosporin A ($\text{MW} = 1,203$, $\text{TPSA} = 279\text{ Å}^2$) cross cell membranes effortlessly.</p>
+    <p><b>How do they pull off this magic trick?</b> They behave as <b>molecular chameleons</b>. In water, a flexible macrocycle opens up like a flower so its polar amide $\text{N–H}$ and $\text{C=O}$ groups hydrogen-bond happily with water (giving good aqueous solubility). The moment it touches the greasy lipid bilayer, the ring folds inward so its polar $\text{N–H}$ donors pair up with its own $\text{C=O}$ acceptors across the ring to form <b>intramolecular hydrogen bonds (IMHBs)</b>, turning its greasy hydrocarbon sidechains outward like a waterproof raincoat. Once across the bilayer, it opens back up in the cytoplasm to bind its protein target!</p>
+    <p>Notice what this means for 2D descriptors (<code>TPSA</code>, <code>cLogP</code>, <code>HBD</code> count, or 2D fingerprints like <code>ECFP4</code>): <b>a 2D graph has no idea whether a macrocycle's stereochemistry allows it to fold into that raincoat!</b> Two molecules with identical 2D connectivity—differing only by a single D- vs L-amino acid stereocenter—can behave completely differently: one folds cleanly into a closed IMHB raincoat, while the other is sterically locked open with its polar $\text{N–H}$ groups sticking out into water.</p>
+
+    <div class="example-box">
+      <div class="ex-hdr">Worked Example 2 — Two Real Macrocycles That Completely Invert Lipinski / 2D TPSA</div>
+      Look at two real compounds from our benchmark (plotted in Section 4):<br/>
+      • <b><code>MC-0141</code> (Chameleonic bRo5 Winner):</b> Huge 24-membered ring, 53 heavy atoms, and an alarming <b>2D TPSA = $241.8\text{ Å}^2$</b> (nearly double Lipinski's ceiling!). Any 2D filter would throw it in the trash. Yet experimentally it has <b>high permeability ($\log P_{\text{eff}} = -4.72$)</b> because it folds into internal H-bonds that cut its membrane barrier in half!<br/>
+      • <b><code>MC-4998</code> (Lipophilic Trap Victim):</b> Compact 12-membered ring with a tiny <b>2D TPSA = $25.3\text{ Å}^2$</b>. Any 2D TPSA rule predicts it should fly across the membrane. Yet experimentally it has <b>terrible permeability ($\log P_{\text{eff}} = -7.23$ — $320\times$ slower than <code>MC-0141</code>!)</b>. Why? Because it is <i>too greasy</i>—it dives into the oily membrane core ($G(0) = -7.02\text{ kcal/mol}$) and gets stuck there, refusing to exit into receiver water!
+    </div>
+
+    <h3>0.3 Electrostatic Desolvation &amp; Effective Born Radii ($B_i$) — Explained With a Pocket Calculator</h3>
+    <p>Whenever a polar atom carrying partial charge $q_i$ (like an acidic amide proton $\text{N–H}$ with $q_{\text{H}} \approx +0.35\,e$) moves from water ($\varepsilon = 78.5$) into lipid ($\varepsilon = 2.0$), it must break its strong electrostatic attraction to surrounding water dipoles. In physics, this price tag is called <b>Born desolvation energy</b>, and for any single atom $i$ it obeys one remarkably simple scaling law:</p>
+    <div class="eq-box" style="text-align:center;">
+      $$\Delta G_{\text{desolv}}(i) \;\approx\; 162 \cdot \left(\frac{1}{2.0} - \frac{1}{78.5}\right) \frac{q_i^2}{B_i} \;\approx\; 79 \cdot \frac{q_i^2}{B_i}\;\text{ kcal/mol}$$
+    </div>
+    <p>Here <b>$B_i$ is the effective Born radius</b> (measured in Ångströms). Do not let the physics name intimidate you: <b>$B_i$ is simply a 3D ruler measuring how deeply buried atom $i$ is inside the rest of the molecule!</b></p>
+    <ul>
+      <li>If an amide $\text{N–H}$ points straight outward into bulk water, water molecules pack right up against it—so its Born radius $B_i$ is <b>small</b> ($\sim 1.0\text{–}1.2\text{ Å}$). Dividing by a small number makes $q_i^2/B_i$ <b>huge</b>!</li>
+      <li>If the macrocycle folds so hydrophobic alkyl sidechains or an intramolecular H-bond acceptor wrap around that same $\text{N–H}$, water is pushed farther away—so its Born radius $B_i$ becomes <b>large</b> ($\sim 2.5\text{–}4.0\text{ Å}$). Dividing by a larger number slashes $q_i^2/B_i$!</li>
+    </ul>
+
+    <div class="example-box">
+      <div class="ex-hdr">Worked Example 3 — Pocket-Calculator Proof That Shielding ONE Amide Proton Changes Everything</div>
+      Take a single amide hydrogen with partial charge $q_{\text{H}} = +0.35\,e$ ($q_{\text{H}}^2 = 0.1225\,e^2$):<br/>
+      • <b>Exposed to water ($B_i = 1.1\text{ Å}$):</b> $q_i^2 / B_i = 0.1225 / 1.1 = \mathbf{0.111\text{ }e^2/\text{Å}} \;\longrightarrow\; 79 \times 0.111 \approx \mathbf{+8.8\text{ kcal/mol}}$ penalty just to drag <i>one</i> naked proton into the membrane core!<br/>
+      • <b>Folded behind an IMHB + leucine sidechain ($B_i = 2.8\text{ Å}$):</b> $q_i^2 / B_i = 0.1225 / 2.8 = \mathbf{0.044\text{ }e^2/\text{Å}} \;\longrightarrow\; 79 \times 0.044 \approx \mathbf{+3.5\text{ kcal/mol}}$.<br/>
+      <b>Takeaway for Medicinal Chemists:</b> Simply folding, sterically flanking, or N-methylating <b>one single exposed NH proton</b> saves $\mathbf{\sim 5.3\text{ kcal/mol}}$ of desolvation energy! At body temperature, every $1.4\text{ kcal/mol}$ drop in barrier speeds passive permeation up by roughly $10\times$. That is why our single-donor bottleneck metric $\max_{i \in \text{HBD-H}}(q_i^2 / B_i)$ alone achieves $\rho = 0.632$ zero-fit on diverse external macrocycles!
+    </div>
+
+    <h3>0.4 The Three-Zone Lipid Bilayer &amp; Potentials of Mean Force $G_{\text{PMF}}(z)$</h3>
+    <p>A real cell membrane is <i>not</i> a uniform block of oil—it is a <b>three-zone sandwich</b> as a function of distance $|z|$ from the bilayer center:</p>
+    <ol>
+      <li><b>Bulk Water ($|z| &gt; 15\text{ Å}$, $\varepsilon = 78.5$):</b> Highly polar aqueous phase; reference free energy $G = 0\text{ kcal/mol}$.</li>
+      <li><b>Polar Headgroup Interface ($10 &lt; |z| \le 15\text{ Å}$, $\varepsilon \approx 15$):</b> A crucial intermediate zone of phosphate/choline headgroups and interfacial water. Amphiphilic macrocycles love to "snorkel" here—dipping greasy sidechains into the core while leaving polar groups in the headgroups.</li>
+      <li><b>Hydrocarbon Core ($|z| \le 10\text{ Å}$, $\varepsilon = 2.0$):</b> Pure oily fatty-acid tails. Every drug must pass through $z = 0$ to reach the other side of the cell.</li>
+    </ol>
+    <p>Think of passive permeation as <b>hiking across a mountain range</b> from donor water ($z = +22\text{ Å}$, elevation $0$) to receiver water ($z = -22\text{ Å}$, elevation $0$). The elevation profile along the hike—averaged over all 3D conformers and molecular tumbling orientations—is called the <b>Potential of Mean Force, $G_{\text{PMF}}(z)$</b>. There are <b>two completely opposite ways a hiker fails to cross</b>:</p>
+    <ul>
+      <li><b>Failure Mode 1 &amp; 2 — The Tall Mountain ($G_{\text{PMF}}(0) \gg 0$):</b> Either the whole molecule is too polar (<i>Polar Core Exclusion</i>, e.g. <code>MC-2692</code> at $+23.4\text{ kcal/mol}$) OR a single exposed acidic NH/OH proton acts like a grappling hook back to water (<i>Single-Donor Bottleneck</i>). The molecule bounces off the membrane wall.</li>
+      <li><b>Failure Mode 3 — The Deep Canyon ($G_{\text{PMF}}(z) \ll 0$):</b> If a macrocycle is too lipophilic (e.g. <code>MC-4998</code>, $G(0) = -7.02\text{ kcal/mol}$), it slides effortlessly downhill into the oily core—and then faces a massive uphill climb to escape back out into the receiver water! In PAMPA and cellular assays, trapped compounds never show up in the receiver well, registering as <b>low permeability</b>.</li>
+    </ul>
+    <p>Therefore, the <i>true</i> rate-limiting barrier is always the <b>total vertical climb from the deepest valley to the highest peak</b>: $\Delta G_{\text{PMF}}^{\ddagger} = \max_z G_{\text{PMF}}(z) - \min(0, \min_{z \in [10,16.5]} G_{\text{PMF}}(z))$. Both mountains and canyons slow you down—the winning chameleonic drug has a <b>flat, gentle pass</b> near $G \approx 0$!</p>
+
+    <div class="golden-box">
+      <h4>Five Golden Mental Models to Carry With You (We Will Revisit These Throughout the Paper)</h4>
+      <ol>
+        <li><b>3D Chameleonicity Beats 2D TPSA:</b> High 2D TPSA is not fatal if the ring can fold into intramolecular H-bonds (<code>MC-0141</code>: TPSA 242, $y = -4.72$). What matters is <i>exposed</i> polarity inside the membrane.</li>
+        <li><b>The Weakest-Link HBD-H Rule:</b> Even one unshielded acidic NH/OH proton (small Born radius $B_i \to$ huge $q_i^2/B_i$) can ruin an otherwise well-folded macrocycle. Shield or N-methylate the <i>single worst donor</i> first.</li>
+        <li><b>The Lipophilic Trap Paradox:</b> Permeability is <i>parabolic</i> in lipophilicity. Removing polarity from an already greasy macrocycle (<code>MC-4998</code>: TPSA 25, $y = -7.23$) deepens its membrane canyon well and makes permeability <i>worse</i>!</li>
+        <li><b>Smooth Ensembles Beat Single Conformers:</b> Force-field energies carry $1\text{–}2\text{ kcal/mol}$ noise; averaging smoothly across conformers ($kT_{\text{eff}} = 4.0\text{ kcal/mol}$) prevents a noisy minimum from blinding the prediction.</li>
+        <li><b>Anchor ML to Physics for Real Generalization:</b> Pure ML memorizes library scaffolds; training a 3D neural net to learn only a shrunk ($0.40\times$) residual correction on top of zero-fit IMM1-GB PMF physics gives you the best of both worlds.</li>
+      </ol>
     </div>
 
     <div class="fig-block static-fig">
-      <img src="media/manuscript_3d/fig0_conceptual_primer.png" alt="Figure 0: First-Principles Conceptual Primer for Med Chem, Comp Chem, and ML"/>
-      <div class="fig-caption"><b>Figure 0 (Conceptual Primer).</b> End-to-end visual intuition across all three disciplines: (A) Med-Chem view of 3-zone bilayer traversal, chameleonic IMHB folding, and the two permeability failure modes (exposed HBD-H rejection vs lipophilic core trapping); (B) Comp-Chem view of why uniform isotropic GB stalls while spatially heterogeneous IMM1-GB PMF and Born-radius shielding ($B_i$) break through; (C) ML view of how our Physics-Residual 3D Geometric GNN anchors neural residual learning onto first-principles physics.</div>
+      <img src="media/manuscript_3d/fig0_conceptual_primer.png" alt="Figure 0: PaperBanana Conceptual Primer for Med Chem, Comp Chem, and ML"/>
+      <div class="fig-caption"><b>Figure 0 (PaperBanana Conceptual Overview).</b> End-to-end visual summary uniting all three disciplines: (A) <i>Medicinal Chemistry &amp; Biophysics</i> — chameleonic IMHB folding across the 3-zone lipid bilayer (<code>MC-0141</code> pass vs <code>MC-2692</code> polar exclusion and <code>MC-4998</code> lipophilic trap); (B) <i>Computational Chemistry</i> — spatially heterogeneous IMM1-GB PMF curves $G_{\text{PMF}}(z)$ and Born-radius shielding ($B_i$) contrasting an exposed vs IMHB-shielded HBD-H; (C) <i>Machine Learning</i> — our production <code>tier2_3d_flagship</code> architecture combining the zero-fit IMM1-GB PMF anchor with a shrunk ($0.40\times$) SWA 3D Geometric GNN.</div>
     </div>
 
     <h2 id="sec1">1. Benchmark Design, Strict Leakage Controls &amp; Why Splits Matter</h2>
-    <p>A common trap in molecular ML is evaluating models on a <b>random 80/20 split</b>. In macrocycle permeability datasets, 93.5% of clean neutral PAMPA $\log P_{\text{eff}}$ compounds (<code>N = 3,444</code> unique InChIKeys) come from a single combinatorial cyclic-peptide library (Rzepiela et al., <i>J. Med. Chem.</i> 2022, <code>n = 3,220</code>), where dozens of close analogs share the same core scaffold, while only <code>n = 224</code> represent diverse non-peptidic macrocycles, depsipeptides, and macrolides ("External Non-Rzepiela"). On a random split, a 2D fingerprint model can memorize library neighbors and report an inflated $\rho \approx 0.85$—then fail completely when a medicinal chemist proposes a genuinely new scaffold or flips a single stereocenter!</p>
-    <p>To guarantee an honest, zero-leakage test of <b>real drug-discovery generalization</b>—and an apples-to-apples comparison against Claude's reference pipeline—every model in this manuscript is audited through the exact same strict harness (<code>eval_harness.py</code>):</p>
+    <p>Before comparing any two permeability models, every medicinal chemist and ML scientist must ask one critical question: <b>"Was this model tested on genuinely new chemical series, or did it just recognize close analogs from the training set?"</b></p>
+
+    <div class="example-box">
+      <div class="ex-hdr">Worked Example 4 — Why Naive Random Splits Fool Drug-Discovery Teams</div>
+      Our clean neutral PAMPA benchmark contains <b>3,444 unique macrocycles</b>: <b>3,220 compounds (93.5%)</b> come from a single combinatorial cyclic-peptide library (Rzepiela et al., <i>J. Med. Chem.</i> 2022), while only <b>224 compounds (6.5%, "External Non-Rzepiela")</b> span diverse literature non-peptidic macrocycles, depsipeptides, and macrolides. If you do a standard random 80/20 train/test split, almost every test cyclic peptide has a near-twin (Tanimoto $0.80\text{–}0.95$) sitting in the training set! A 2D fingerprint model memorizes those twins and boasts $\rho \approx 0.85$ on paper—yet the moment a chemist designs a new scaffold or flips a stereocenter, performance collapses. Indeed, even Claude's trained 3D quantum GNN (<code>strict_qmgnn</code>) achieves $\rho = 0.562$ overall on our strict split, yet collapses to <b>$\rho = 0.247$ on External Non-Rzepiela scaffolds</b> and <b>$43.8\%$ (worse than a coin flip!) on stereoisomer conformational cliffs</b>!
+    </div>
+
+    <p>To guarantee an honest, zero-leakage measure of <b>real medicinal-chemistry utility</b>—and an exact apples-to-apples benchmark against Claude's reference pipeline—every model in this manuscript is audited via the exact same harness (<code>eval_harness.py</code>):</p>
     <ul>
-      <li><b>Strict Tanimoto &lt; 0.50 Cluster-Pruned 5-Fold CV (<code>fold_cl50.npy</code> + <code>tani.npy</code>):</b> Molecules are grouped into 5 structural-cluster folds. For every test fold $k \in \{0,\dots,4\}$, any training molecule whose Morgan ECFP4 similarity to <i>any</i> molecule in test fold $k$ is $\ge 0.50$ is <b>deleted from the training set</b> (leaving strict pruned training counts of <code>[2221, 2485, 1941, 2497, 2508]</code>). Every scaler, calibration slope, and neural weight is fit strictly inside the pruned fold—zero data leakage.</li>
-      <li><b>Ring-Scaffold-Block Paired Bootstrap (2,000 resamples, <code>seed = 0</code>):</b> Because molecules in the same macrocycle ring series are correlated, standard row-level p-values overstate confidence. Instead, we resample <i>entire ring scaffolds</i> with replacement 2,000 times on identical draws to compute honest 95% confidence intervals and paired win probability $P(\Delta\rho &gt; 0)$ against Claude's best zero-fit physics (<code>HCT_mbondi</code>, $\rho = 0.568$) and best trained ML model (<code>strict_qmgnn</code>, $\rho = 0.562$).</li>
-      <li><b>Four Orthogonal 3D Audits (What Every Column in the Leaderboard Means):</b>
-        (i) <b>All $\rho$ &amp; Mean-Fold $\rho$ (<code>mF</code>):</b> Spearman rank correlation ($+1.0$ = perfect ordering, $0.0$ = random; <code>mF</code> averages within each fold so cross-fold baseline shifts cannot game the score);
-        (ii) <b>External Non-Rzepiela $\rho$ (<code>NRz</code>, $N = 224$):</b> Does the model generalize outside cyclic peptides to totally different macrocycle chemistries?
-        (iii) <b>Partial Spearman $\rho$ (<code>pAll</code>):</b> After mathematically subtracting out all linear predictive power of 2D <code>TPSA</code>, heavy-atom count <code>HA</code>, and <code>ring</code> size, how much <i>genuinely 3D conformational signal</i> remains?
-        (iv) <b>89 Conformational Cliff Pairs (<code>Cliffs</code>):</b> Matched stereoisomer/isostere pairs where 2D structure is nearly or completely identical (2D <code>TPSA</code> ties on 72/89 pairs!) yet experimental permeability differs dramatically. Guessing randomly gives $50\%$.</li>
-      <li><b>Strict 3D-Only Discipline:</b> Zero 2D fingerprints (ECFP4/MACCS), zero SMILES language models (ChemBERTa), and zero 2D descriptors (<code>TPSA</code>, <code>cLogP</code>, <code>HBD</code>, <code>HA</code>, <code>ring</code>) enter any predictive model reported here. Every single gain comes purely from 3D atomic geometry, electrostatics, and bilayer physics.</li>
+      <li><b>Strict Tanimoto &lt; 0.50 Cluster-Pruned 5-Fold CV (<code>fold_cl50.npy</code> + <code>tani.npy</code>):</b> Molecules are grouped into 5 structural-cluster folds. For each test fold $k \in \{0,\dots,4\}$, every training compound whose Morgan ECFP4 similarity to <i>any</i> test compound in fold $k$ is $\ge 0.50$ is <b>completely deleted from the training set</b> (leaving strict pruned training sets of <code>[2221, 2485, 1941, 2497, 2508]</code>). Every scaler, calibration slope, sample weight, and neural parameter is fit strictly inside that pruned fold.</li>
+      <li><b>Ring-Scaffold-Block Paired Bootstrap (2,000 resamples, <code>seed = 0</code>):</b> Because 50 analogs of the same cyclic-peptide ring are statistically correlated, naive row-level p-values overstate confidence. Instead, we resample <i>entire macrocycle ring scaffolds</i> with replacement 2,000 times on identical draws to compute honest 95% confidence intervals and paired win probabilities $P(\Delta\rho &gt; 0)$ vs Claude's best zero-fit physics (<code>HCT_mbondi</code>, $\rho = 0.568$) and best trained ML model (<code>strict_qmgnn</code>, $\rho = 0.562$).</li>
+      <li><b>Four Orthogonal Audits (How to Read Every Column of the Leaderboard):</b>
+        (i) <b>All $\rho$ &amp; Mean-Fold $\rho$ (<code>mF</code>):</b> Spearman rank correlation ($+1.0$ = perfect rank order from best to worst compound, $0.0$ = random; <code>mF</code> averages within each fold so cross-fold intercept shifts cannot game the score);
+        (ii) <b>External Non-Rzepiela $\rho$ (<code>NRz</code>, $N = 224$):</b> True out-of-library generalization to completely different macrocycle chemistries;
+        (iii) <b>Partial Spearman $\rho$ (<code>pAll</code>):</b> After mathematically regressing out all linear predictive power of 2D <code>TPSA</code>, heavy-atom count <code>HA</code>, and <code>ring</code> size, how much <i>genuinely 3D conformational signal</i> remains? (Note: 2D <code>TPSA</code> scores $0.000$ here by definition!);
+        (iv) <b>89 Conformational Cliff Pairs (<code>Cliffs</code>):</b> Matched stereoisomer/isostere pairs where 2D structure is nearly or completely identical (2D <code>TPSA</code> ties on 72/89 pairs!) yet experimental permeability differs sharply. Random guessing gives $50\%$.</li>
+      <li><b>Strict 3D-Only Constraint:</b> Zero 2D fingerprints (ECFP4/MACCS), zero SMILES transformers (ChemBERTa), and zero 2D descriptors (<code>TPSA</code>, <code>cLogP</code>, <code>HBD</code>, <code>HA</code>, <code>ring</code>) enter any predictive model reported here. Every gain comes purely from 3D atomic geometry, quantum electrostatics, and bilayer physics.</li>
     </ul>
 
     <h2 id="sec2">2. Step-by-Step Guide to Every Leaderboard Method (Intuition First, Then Equations)</h2>
-    <p>Below we explain every method in our four strictly-3D tracks in three layers: <b>(1) Plain-English Intuition</b> (the physical/algorithmic idea without jargon), <b>(2) Exact Mathematical Formulation</b>, and <b>(3) Term-by-Term Translation &amp; Practical Takeaway</b>.</p>
+    <p>Below we walk through every method across our four strictly-3D tracks in three layers: <b>(1) Plain-English Intuition</b> (connecting back to the Five Golden Mental Models from Section 0), <b>(2) Exact Mathematical Formulation</b>, and <b>(3) Worked Examples &amp; Term-by-Term Translations</b>.</p>
 
     <h3 id="m-phys">2.1 Track 1 — 3D Physics Only (Zero-Fit First-Principles Models: Zero Training Labels Used!)</h3>
-    <p>Every model in Track 1 uses <b>zero experimental permeability labels</b>—not a single weight is fitted to PAMPA data. That makes Track 1 immune to dataset bias and scaffold overfitting, providing an ironclad baseline for out-of-distribution generalization.</p>
+    <p>Every model in Track 1 uses <b>zero experimental PAMPA labels</b>—not a single regression coefficient is fitted to permeability data. Think about what that means for medicinal chemistry: because Track 1 has zero fitted weights, it <i>cannot</i> overfit your historical cyclic-peptide library, and it extrapolates cleanly to brand-new chemotypes you have never synthesized before.</p>
 
     <div class="method-card">
       <h4><span class="badge badge-phys">3D Physics Only</span> 1. Spatially Heterogeneous Multi-Conformer IMM1-GB PMF $G_{\text{PMF}}(z)$ (<code>imm1_gb_physics.py</code>)</h4>
       <div class="intuition-box">
-        <b>In Plain English:</b> Prior implicit-solvent models (like OpenMM <code>OBC2</code> or uniform <code>HCT</code>) pretend the entire cell membrane is an infinite ocean of uniform oil ($\varepsilon = 2.0$). Mathematically, that collapses membrane transfer into a flat multiple of water solvation—so the model cannot see a macrocycle <i>straddling</i> the water–headgroup–core boundary ("snorkeling") or <i>getting trapped</i> inside the oily core. Our <code>IMM1-GB PMF</code> instead slides each 3D conformer across 9 depths through a realistic 3-zone bilayer, tumbles it through 24 orientations at each depth, scores every atom using its own local dielectric $\varepsilon(z_i)$ and Born radius $B_i$, and averages across the low-energy conformer ensemble to compute the true energy barrier $\Delta G_{\text{PMF}}^{\ddagger}$—including any lipophilic trap well!
+        <b>In Plain English ("The Rubber Duck in a Swimming Pool" Analogy):</b> Think of an amphiphilic macrocycle like a rubber duck with a greasy belly and a polar head. In a real lipid bilayer (recall Section 0.4), it floats happily at the headgroup interface—greasy side pointing into the oil, polar side pointing into water—and if it is <i>too</i> greasy, it gets trapped in the oil core. Prior isotropic Generalized Born models (OpenMM <code>OBC2</code> or uniform <code>HCT</code>) force the entire molecule into an infinite, uniform ocean of oil ($\varepsilon = 2.0$) all at once! Worse, mathematically, uniform-dielectric transfer $\Delta G_{\text{pol}}(\text{wat}\to\text{mem}) = (f_{\text{mem}} - f_{\text{wat}})W = -0.4873\,W$ is an exact photocopy of aqueous solvation—it is algebraically incapable of seeing interfacial snorkeling or lipophilic trapping! Our <code>IMM1-GB PMF</code> fixes this by sliding each 3D conformer through our 3-zone bilayer across 9 depths, tumbling it across 24 orientations at each depth, scoring every atom $i$ with its own local dielectric $\varepsilon(z_i)$ and Born radius $B_i$, and computing the full mountain-and-canyon free-energy profile $G_{\text{PMF}}(z)$.
       </div>
       <p><b>Step 1 — Unsaturated HCT Born Radii &amp; Per-Atom Polarization ($W_i$):</b> For each conformer $k$ (top $K=20\text{–}24$ union of low-$E_{\text{mem}}$ and low-$E_{\text{wat}}$ structures), we compute Hawkins–Cramer–Truhlar (HCT) Born radii $B_i$ using <code>mbondi</code> radii tightened by $0.85\times$ on polar atoms ($\text{N, O, H}_{\text{polar}}$) and exact per-atom GB polarization factors using AIMNet2 ($\omega$B97M-D3/def2-TZVPP) conformation-dependent DFT charges $q_i^{\text{QM}}$:</p>
       <div class="eq-box">
@@ -1357,13 +1413,18 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
       <div class="eq-box">
         $$G_{\text{PMF}}(z) = -kT_{\text{eff}}\ln\sum_{k=1}^{K} \exp\!\left(-\frac{E_k^{\text{int}} + G_k^{\text{wat}} + G_k(z)}{kT_{\text{eff}}}\right), \qquad \Delta G_{\text{PMF}}^{\ddagger} = \max_z G_{\text{PMF}}(z) - \min\!\big(0,\; \min_{z \in [10,16.5]} G_{\text{PMF}}(z)\big)$$
       </div>
+      <div class="example-box">
+        <div class="ex-hdr">Worked Example 5 — Why Smooth $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ Beats $T = 300\text{ K}$ ($RT = 0.6\text{ kcal/mol}$)</div>
+        Suppose a macrocycle has two real low-energy conformers of equal true stability, but MMFF/QM force-field noise makes Conformer A look $2.0\text{ kcal/mol}$ lower than Conformer B:<br/>
+        • At physical room temperature ($RT = 0.6\text{ kcal/mol}$), the Boltzmann weight ratio is $e^{2.0/0.6} = e^{3.33} \approx 28:1$ — meaning Conformer A gets <b>96.5% weight</b> and Conformer B is virtually thrown away ($n_{\text{eff}} \approx 1.26$ across our dataset)! One tiny force-field error ruins the entire permeability estimate.<br/>
+        • At smooth effective temperature ($kT_{\text{eff}} = 4.0\text{ kcal/mol}$), the weight ratio is $e^{2.0/4.0} = e^{0.5} \approx 1.65:1$ — giving <b>62% / 38% weights</b> so the true chameleonic conformer ensemble stays robustly represented!
+      </div>
       <div class="translate-box">
         <b>Reading the Equations (Term-by-Term):</b>
         <ul>
-          <li><b>$B_i$ &amp; $W_i$:</b> How deeply atom $i$ is shielded ($B_i$) and its total electrostatic solvation strength ($W_i$, in kcal/mol). Tightening polar radii by $0.85\times$ restores realistic H-bond desolvation strength without protein-tuned OBC2 saturation.</li>
-          <li><b>$f_{\text{core}}(z_{i,m})$ &amp; $f_{\text{head}}(z_{i,m})$:</b> Smooth $0 \to 1$ switches telling each atom whether it sits in oil, headgroups, or water—allowing amphiphilic molecules to orient polar faces toward water and greasy faces toward the core!</li>
-          <li><b>Why $kT_{\text{eff}} = 4.0\text{ kcal/mol}$ instead of $RT = 0.6\text{ kcal/mol}$?</b> MMFF/QM conformer energies have $\sim 1\text{–}2\text{ kcal/mol}$ noise. At $0.6\text{ kcal/mol}$, a noisy $2\text{ kcal/mol}$ error gives one single conformer $96\%$ weight ($n_{\text{eff}} \approx 1.26$). Smoothing at $4.0\text{ kcal/mol}$ averages properly across the entire low-energy ensemble.</li>
-          <li><b>The $\min(0, \min_{z \in [10,16.5]} G_{\text{PMF}})$ term:</b> If a greasy molecule sinks into a $-5.6\text{ kcal/mol}$ interfacial/core well, it must pay that extra $5.6\text{ kcal/mol}$ to escape—capturing lipophilic trapping automatically!</li>
+          <li><b>$B_i$ &amp; $W_i$:</b> Recall Worked Example 3—$B_i$ is how deeply atom $i$ is buried, and $W_i$ is its total electrostatic solvation strength (kcal/mol). Tightening polar radii by $0.85\times$ restores realistic H-bond desolvation contrast.</li>
+          <li><b>$f_{\text{core}}(z_{i,m})$ &amp; $f_{\text{head}}(z_{i,m})$:</b> Smooth $0 \to 1$ switches telling each atom whether it sits in oil, headgroups, or water—so amphiphilic macrocycles naturally orient polar faces toward water and greasy faces toward the core.</li>
+          <li><b>The $-\min(0, \min_{z \in [10,16.5]} G_{\text{PMF}})$ term:</b> Remember Golden Mental Model #3 (Lipophilic Trap Paradox)—if a greasy molecule like <code>MC-4998</code> sinks into a $-5.6\text{ kcal/mol}$ well, it must pay that extra $+5.6\text{ kcal/mol}$ to climb back out into receiver water!</li>
         </ul>
       </div>
       <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> A <b>single zero-fit physical equation</b> (<code>neg_v5_qm_np_bar_kT4</code>) hits <b>$\rho = 0.612$</b> ($mF = 0.513$, partial $\rho = 0.359$, paired $\Delta\rho = +0.044, p = 0.98$ vs Claude <code>HCT_mbondi</code>)—beating every trained 3D neural network in the prior baseline without fitting a single label!</div>
@@ -1372,65 +1433,65 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
     <div class="method-card">
       <h4><span class="badge badge-phys">3D Physics Only</span> 2. Asymmetric Polar-Tightened HCT-mbondi at $kT_{\text{eff}} = 4.0$ (<code>HCT_asym1_kT40</code>)</h4>
       <div class="intuition-box">
-        <b>In Plain English:</b> Why did two macrocycle stereoisomers with identical 2D structure differ by $30\times$ in permeability while <code>OBC2</code> barely noticed? Because <code>OBC2</code> uses a saturating $\tanh(\cdot)$ function calibrated on folded proteins that softens the penalty of an exposed polar hydrogen ($\text{N–H}$ / $\text{O–H}$). By switching to unsaturated <code>HCT</code> and shrinking polar hydrogen radii ($0.72\times$) more aggressively than N/O heavy-atom radii ($0.88\times$), the physics model becomes razor-sharp at detecting when a stereocenter flip exposes or hides an amide proton!
+        <b>In Plain English:</b> Remember Worked Example 1, where two stereoisomers (<code>MC-3451</code> vs <code>MC-3443</code>) had identical 2D structure yet differed $32\times$ in permeability? Standard <code>OBC2</code> barely distinguishes them because its $\tanh(\cdot)$ saturation formula—fitted decades ago on large globular proteins—flattens out the desolvation difference between a naked and a shielded amide proton. By switching to unsaturated <code>HCT</code> and shrinking polar hydrogen radii ($0.72\times$) more tightly than N/O heavy-atom radii ($0.88\times$), the physics model becomes a high-magnification microscope for stereocenter-driven H-bond exposure!
       </div>
       <div class="eq-box">
         $$-\Delta G_{\text{HCT,asym1}} = -\Big[\mathcal{F}_{kT_{\text{eff}}}\big(E_{\text{gas}} + f_{\text{mem}} W_{\text{HCT,asym1}}\big) - \mathcal{F}_{kT_{\text{eff}}}\big(E_{\text{gas}} + f_{\text{wat}} W_{\text{HCT,asym1}}\big)\Big], \quad \mathcal{F}_\tau(\mathbf{E}) = -\tau\ln\sum_k e^{-E_k/\tau}$$
       </div>
       <div class="translate-box">
-        <b>Reading the Equation:</b> $\mathcal{F}_\tau(\mathbf{E})$ is the statistical-mechanical Helmholtz free energy ("soft minimum") over all conformers at $kT_{\text{eff}} = 4.0\text{ kcal/mol}$. Subtracting the water free energy from the membrane free energy directly measures the net conformational + desolvation cost of transferring the entire ensemble into a low-dielectric medium.
+        <b>Reading the Equation:</b> $\mathcal{F}_\tau(\mathbf{E})$ is the Helmholtz free energy ("smooth minimum") over all conformers at $kT_{\text{eff}} = 4.0\text{ kcal/mol}$. Subtracting water free energy from membrane free energy directly captures both the conformational reorganization cost (folding the ring into its closed state) and the electrostatic desolvation cost of transferring the entire ensemble into lipid.
       </div>
-      <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> Reaches <b>$\rho = 0.599$</b> zero-fit ($p = 0.97$) and an unmatched <b>$91.0\%$ direction accuracy (81/89)</b> on conformational cliff pairs (+6.7% over Claude's best GB, +47.2% over <code>strict_qmgnn</code>)—making it the gold standard for ranking stereoisomers and N-methylation analogs.</div>
+      <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> Reaches <b>$\rho = 0.599$</b> zero-fit ($p = 0.97$) and a field-leading <b>$91.0\%$ direction accuracy (81/89)</b> on conformational cliff pairs (+6.7% over Claude's best GB, +47.2% over <code>strict_qmgnn</code>)—our #1 zero-fit tool for ranking stereoisomers and N-methylation analogs.</div>
     </div>
 
     <div class="method-card">
       <h4><span class="badge badge-phys">3D Physics Only</span> 3. Single-Donor Kinetic Desolvation Bottleneck (<code>max_q2_invB_hbd_min</code>) &amp; Zero-Fit Triad</h4>
       <div class="intuition-box">
-        <b>In Plain English (Weakest-Link Principle):</b> Imagine a macrocycle with 5 amide NH groups: 4 are beautifully tucked into internal hydrogen bonds, and <i>just 1</i> acidic NH sticks straight out into water. Total 2D TPSA or total HBD count looks fine, yet that single naked donor acts like a grappling hook anchoring the molecule to water! Measuring just the <b>worst single exposed polar hydrogen</b> in the molecule's best-shielded conformer predicts external non-peptidic macrocycle permeability better than any trained deep-learning baseline.
+        <b>In Plain English (Golden Mental Model #2 — The Weakest-Link Water Anchor):</b> Recall our pocket-calculator calculation from Worked Example 3: dragging <i>even one</i> unshielded acidic amide NH or OH proton into oil costs $\sim 8\text{–}9\text{ kcal/mol}$. Imagine a macrocycle with 5 amide NHs where 4 are cleanly buried in IMHBs and just 1 sticks out into water. Average polarity looks great, yet that single naked donor tethers the whole molecule to water like a boat anchor! Evaluating just the <b>single worst exposed polar hydrogen</b> in the molecule's best chameleonic conformer predicts external non-peptidic macrocycle permeability better than every trained deep-learning baseline.
       </div>
       <div class="eq-box">
         $$\mathcal{B}_{\text{HBD}}^{\max} = \min_{k}\;\max_{i \in \text{H}_{\text{polar}}} \frac{(q_i^{\text{QM}})^2}{B_i^{\text{HCT}}(k)}$$
       </div>
       <div class="translate-box">
-        <b>Reading the Equation:</b> For each conformer $k$, $\max_{i \in \text{H}_{\text{polar}}} (q_i^{\text{QM}})^2 / B_i$ finds the single most exposed, most acidic polar hydrogen (large partial charge $q_i$, small Born radius $B_i$). Taking $\min_k$ over low-energy conformers asks: <i>"In the molecule's best chameleonic conformation, how bad is its worst remaining naked H-bond donor?"</i>
+        <b>Reading the Equation:</b> Inside conformer $k$, $\max_{i \in \text{H}_{\text{polar}}} (q_i^{\text{QM}})^2 / B_i$ pinpoints the single most acidic, most exposed polar hydrogen (large charge $q_i$, small Born radius $B_i$). Taking $\min_k$ across low-energy conformers asks the exact medicinal-chemistry question: <i>"In this macrocycle's best folded conformation, how severe is its single worst remaining naked H-bond donor?"</i>
       </div>
-      <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> This single scalar hits <b>$\rho = 0.632$ zero-fit on External Non-Rzepiela macrocycles (N = 224)</b>—beating Claude's trained <code>strict_qmgnn</code> ($0.247$) by $+0.385$! Combining standardized $-\Delta G_{\text{PMF}}^{\ddagger}$ ($0.45$), $-\Delta G_{\text{HCT,asym1}}$ ($0.35$), and $-\mathcal{B}_{\text{HBD}}^{\max}$ ($0.20$) with zero label fitting (<code>IMM1-GB + HCT + HBD (ZF)</code>) reaches <b>$\rho = 0.614$</b> all ($p = 0.99$) and <b>$0.492$ Non-Rz</b>.</div>
+      <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> This single zero-parameter scalar achieves <b>$\rho = 0.632$ zero-fit on External Non-Rzepiela macrocycles (N = 224)</b>—beating Claude's trained <code>strict_qmgnn</code> ($0.247$) by $+0.385$! Combining standardized $-\Delta G_{\text{PMF}}^{\ddagger}$ ($0.45$), $-\Delta G_{\text{HCT,asym1}}$ ($0.35$), and $-\mathcal{B}_{\text{HBD}}^{\max}$ ($0.20$) with zero label fitting (<code>IMM1-GB + HCT + HBD (ZF)</code>) reaches <b>$\rho = 0.614$</b> all ($p = 0.99$) and <b>$0.492$ Non-Rz</b>.</div>
     </div>
 
     <h3 id="m-metad">2.2 Track 2 — OpenMM Torsion-Tempered Polar-Burial Well-Tempered Metadynamics (<code>enhanced_sampling.py</code>)</h3>
     <div class="method-card">
       <h4><span class="badge badge-phys">Enhanced Sampling</span> TT-WTMetaD + Chiral Volume Guards + HCT+mbondi+p85 Force Field</h4>
       <div class="intuition-box">
-        <b>In Plain English:</b> Fast 3D conformer generators (like RDKit <code>ETKDGv3</code>) sometimes miss deeply folded "chameleonic" ring shapes separated by high torsional energy barriers. <b>Well-Tempered Metadynamics (WTMetaD)</b> is a molecular dynamics technique that drops small virtual "sand piles" (Gaussian bias hills) wherever the molecule has already visited along chosen collective coordinates (CVs), gently pushing the macrocycle over barriers to discover new folded states. However, prior OpenMM metadynamics (<code>S4</code>) was slow ($23.1\text{ s/mol}$) and got stuck because its IMHB coordinate went flat beyond $3.3\text{ Å}$ (zero pushing force when polar groups start far apart!).
+        <b>In Plain English ("Filling Energy Valleys With Virtual Sand"):</b> Fast conformer generators like RDKit <code>ETKDGv3</code> generate 20–50 snapshots in under a second, but can occasionally miss a deeply folded chameleonic ring shape hiding behind a high ring-inversion barrier. <b>Well-Tempered Metadynamics (WTMetaD)</b> is a physics simulation that pours small piles of virtual sand (Gaussian energy hills) into whichever conformation the macrocycle currently sits in, smoothly nudging it up and over ring-folding barriers to discover hidden folded basins! Prior OpenMM metadynamics (Claude's <code>S4</code>) was slow ($23.1\text{ s/mol}$) and stalled because its narrow IMHB coordinate went completely flat beyond $3.3\text{ Å}$—meaning if two polar groups started $6\text{ Å}$ apart, the simulation felt <i>zero pulling force</i> to fold them together!
       </div>
-      <p>Our production <code>run_tt_wtmetad</code> solves all four physical and computational bottlenecks:</p>
+      <p>Our production <code>run_tt_wtmetad</code> fixes all four bottlenecks cleanly:</p>
       <ol>
-        <li><b>Single-Thread CPU + H-Bond Constraints (<code>Threads="1"</code>, $\Delta t = 2.0\text{ fs}$):</b> Eliminates thread contention across parallel workers, cutting runtime in half (<b>$12.6\text{ s/mol}$</b> vs $23.1\text{ s/mol}$).</li>
-        <li><b>REST2-Style Torsion Tempering + Smooth Chiral Volume Guard:</b> During 550 K exploration, we temporarily soften rotatable ring/sidechain torsion barriers by $\lambda_{\text{tors}} = 0.35$ (so the ring flips puckers orders of magnitude faster), while keeping sp<sup>2</sup>/aromatic planarity rigid ($\lambda = 1.0$) and protecting every tetrahedral stereocenter with a smooth signed-volume wall $U_{\text{chiral}} = k_c \max(0, 0.5|V_0| - \text{sgn}(V_0) V)^2$ so D-amino acids can <i>never</i> accidentally invert into L-amino acids.</li>
-        <li><b>Zero-Dead-Zone 2D Polar-Folding CVs:</b> Instead of a short-range CV that dies at $3.3\text{ Å}$, CV1 tracks the mean distance between all polar heavy atoms ($\text{N, O}$ $\ge 4$ bonds apart—giving a smooth pulling force all the way from $15\text{ Å}$ down to $2\text{ Å}$!), while CV2 combines wide-range IMHB ($r_0 = 3.6\text{ Å}, w = 0.6\text{ Å}$) with polar-by-apolar burial coordination ($r_0 = 4.5\text{ Å}, w = 0.7\text{ Å}$).</li>
-        <li><b>Strictly Unbiased Quench &amp; Scoring:</b> Every sampled frame is cooled and energy-minimized with <i>zero bias hills</i> and full torsional barriers ($\lambda_{\text{tors}} = 1.0$) under <code>HCT+mbondi+p85</code> ($\varepsilon=2.0$), stereochemistry-verified, and RMSD-deduplicated ($0.25\text{ Å}$).</li>
+        <li><b>Single-Thread CPU + H-Bond Constraints (<code>Threads="1"</code>, $\Delta t = 2.0\text{ fs}$):</b> Eliminates multi-worker thread contention, cutting wall clock in half (<b>$12.6\text{ s/mol}$</b> vs $23.1\text{ s/mol}$).</li>
+        <li><b>REST2-Style Torsion Tempering + Smooth Chiral Volume Guard ("Softening Hinges Without Flipping Stereocenters"):</b> During 550 K exploration, we temporarily soften rotatable ring/sidechain torsion barriers to $\lambda_{\text{tors}} = 0.35$ so the ring flexes orders of magnitude faster, while keeping sp<sup>2</sup>/aromatic planarity rigid ($\lambda = 1.0$) and wrapping every tetrahedral stereocenter in a smooth signed-volume barrier $U_{\text{chiral}} = k_c \max(0, 0.5|V_0| - \text{sgn}(V_0) V)^2$ so D-amino acids can <i>never</i> accidentally flip into L-amino acids.</li>
+        <li><b>Zero-Dead-Zone 2D Polar-Folding CVs:</b> CV1 measures the mean pairwise distance between all polar heavy atoms ($\text{N, O}$ $\ge 4$ bonds apart)—giving a continuous folding pull all the way from $15\text{ Å}$ down to $2\text{ Å}$—while CV2 combines wide-range IMHB ($r_0 = 3.6\text{ Å}, w = 0.6\text{ Å}$) with hydrophobic burial of polar atoms ($r_0 = 4.5\text{ Å}, w = 0.7\text{ Å}$).</li>
+        <li><b>Strictly Unbiased Quench &amp; Scoring:</b> Every harvested frame is cooled and energy-minimized with <i>zero bias hills</i> and full unscaled torsion barriers ($\lambda_{\text{tors}} = 1.0$) under <code>HCT+mbondi+p85</code> ($\varepsilon=2.0$), stereochemistry-checked, and RMSD-deduplicated ($0.25\text{ Å}$).</li>
       </ol>
-      <div class="takeaway-bar"><b>Scientific Takeaway (see Section 6):</b> Across $N = 374$ macrocycles, <code>TT-WTMetaD</code> runs 2× faster and discovers conformations $15.6\text{–}16.7\text{ kcal/mol}$ deeper with more IMHBs ($+0.07$ vs $-0.05$)—yet scoring both pools under <code>OBC2</code> vs <code>HCT_asym1</code> proves that <b>improving the solvation physics yields a $10\times$ larger permeability jump than deeper MMFF conformer search alone</b>.</div>
+      <div class="takeaway-bar"><b>Crucial Scientific Takeaway (see Section 6):</b> Across $N = 374$ macrocycles, <code>TT-WTMetaD</code> runs 2× faster and discovers conformations $15.6\text{–}16.7\text{ kcal/mol}$ deeper with more IMHBs ($+0.07$ vs $-0.05$)—yet scoring the exact same pools under <code>OBC2</code> vs <code>HCT_asym1</code> reveals a vital lesson for computational chemistry teams: <b>upgrading the solvation Hamiltonian delivers a $10\times$ larger permeability jump than running longer MMFF conformer sampling alone!</b></div>
     </div>
 
     <h3 id="m-pureml">2.3 Track 3 — Pure 3D-ML Only (Zero Physics Anchor, Zero 2D Descriptors)</h3>
-    <p>Next we asked a clean ML question: <i>Without using our zero-fit PMF equation as an anchor—and without any 2D fingerprints or TPSA—how strong can purely data-driven 3D machine learning get on strict unseen-scaffold splits?</i></p>
+    <p>Next we asked a clean ML question: <i>If we forbid both our zero-fit PMF anchor AND all 2D descriptors (zero TPSA, zero fingerprints), how strong can purely data-driven 3D machine learning get on strict unseen-scaffold splits?</i></p>
 
     <div class="method-card">
       <h4><span class="badge badge-ml">Pure 3D-ML Only</span> 1. Factorized-<code>bmm</code> Multi-Conformer 3D Geometric GNN (<code>Pure3D_GeoGNN_v2_SWA</code>)</h4>
       <div class="intuition-box">
-        <b>In Plain English:</b> A standard 2D Graph Neural Network only passes messages along covalent chemical bonds—so two atoms on opposite sides of a 20-membered ring that fold together to form an intramolecular hydrogen bond are 10 hops apart and practically invisible to each other! Our <b>3D Geometric GNN</b> instead passes messages across <b>9 spatial distance channels</b> (6 smooth distance shells from $0.9\text{–}5.4\text{ Å}$, covalent bonds, multiple bonds, and explicit <i>through-space</i> non-bonded contacts $\ge 4$ bonds apart) over $K=4$ diverse membrane and water conformers simultaneously. Every atom carries 27 purely 3D physical features (its partial charge, Born radius $B_i$, $q_i^2/B_i$, local electrostatic potential, apolar burial, and IMHB count).
+        <b>In Plain English (Why 3D GNNs See What 2D GNNs Miss):</b> A traditional 2D Graph Neural Network only passes information along covalent chemical bonds. In a 24-membered macrocycle, an amide $\text{N–H}$ and a carbonyl $\text{C=O}$ on opposite sides of the ring are 10 covalent bonds apart—so a 2D GNN can barely tell they exist near each other, even when the ring folds to bring them within $2.0\text{ Å}$ in an intramolecular hydrogen bond! Our <b>3D Geometric GNN</b> instead passes messages across <b>9 spatial adjacency channels</b> (6 smooth distance shells from $0.9\text{–}5.4\text{ Å}$, single bonds, multiple bonds, and explicit <i>through-space</i> non-bonded contacts $\ge 4$ bonds apart) over $K=4$ diverse membrane and water conformers simultaneously. Each atom carries 27 strictly-3D features—including its partial charge $q_i$, Born radius $B_i$, $q_i^2/B_i$, local electrostatic potential, hydrophobic burial, and IMHB count.
       </div>
-      <p><b>Factorized MPS-Native Message Passing:</b> Standard 3D GNNs using <code>torch.einsum</code> fall back to CPU on Apple Silicon MPS. By pre-normalizing 9 sparse spatial adjacency matrices $\tilde{\mathbf{A}}_c$ per conformer, every message-passing layer executes as pure batched matrix multiplication (<code>torch.bmm</code>) at full GPU throughput:</p>
+      <p><b>Factorized MPS-Native Message Passing:</b> Standard 3D GNNs written with <code>torch.einsum</code> fall back to slow CPU execution on Apple Silicon MPS. By pre-normalizing 9 sparse spatial adjacency matrices $\tilde{\mathbf{A}}_c$ per conformer, every message-passing layer executes as pure batched matrix multiplication (<code>torch.bmm</code>) at full GPU speed:</p>
       <div class="eq-box">
         $$\mathbf{m}_i^{(\ell)} = \mathbf{W}_{\text{mix}}^{(\ell)}\operatorname{Concat}_{c=1}^{9}\!\left(\tilde{\mathbf{A}}_c \mathbf{h}^{(\ell)}\mathbf{W}_{\text{proj}}^{(\ell)}\right)_i, \qquad \mathbf{h}_i^{(\ell+1)} = \operatorname{LayerNorm}\!\big(\mathbf{h}_i^{(\ell)} + \operatorname{MLP}(\mathbf{h}_i^{(\ell)} \Vert \mathbf{m}_i^{(\ell)})\big)$$
       </div>
-      <p><b>Four ML Engineering Choices That Prevented Overfitting:</b> (1) <b>Attention + Sum + Max atom pooling</b> (so max-pooling can spotlight a single bottleneck HBD-H donor); (2) <b>Fold-internal scaffold-inverse weights</b> ($w_i \propto |\text{scaf}_i|^{-0.15}$, stopping giant combinatorial peptide series from drowning out rare scaffolds); (3) <b>Stochastic Weight Averaging (SWA)</b> over the final 6 epochs (smoothing noisy gradient trajectories and lifting Fold 4 from $0.237 \to 0.332$); and (4) a <b>Censored Huber + Pairwise Margin Ranking Loss</b> that refuses to penalize the model for predicting $-8.4$ when the assay floor is censored at $-8.0$:</p>
+      <p><b>Four ML Engineering Choices That Prevented Scaffold Overfitting:</b> (1) <b>Attention + Sum + Max atom pooling</b>—including <i>max-pooling</i> lets the network directly notice a single bottleneck HBD-H donor (Mental Model #2!); (2) <b>Fold-internal scaffold-inverse weights</b> ($w_i \propto |\text{scaf}_i|^{-0.15}$)—preventing a single 400-compound peptide scaffold from drowning out 20 diverse small scaffolds; (3) <b>Stochastic Weight Averaging (SWA)</b> over the final 6 epochs—averaging weights across epochs lands in wider, flatter loss basins and rescued our hardest fold (Fold 4: $0.237 \to 0.332$); and (4) a <b>Censored Huber + Pairwise Margin Ranking Loss</b> honoring the $-8.0$ PAMPA detection floor:</p>
       <div class="eq-box">
         $$\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B} w_i \,\ell_{\text{Huber}}\!\big(\mathbb{I}[\neg(\text{floor}_i \wedge \hat{y}_i &lt; y_i)](\hat{y}_i - y_i)\big) + \lambda_{\text{rank}} \frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}} \operatorname{softplus}\!\big(-2[(\hat{y}_i - \hat{y}_j) - 0.15(y_i - y_j)]\big)$$
       </div>
       <div class="translate-box">
-        <b>Reading the Loss Function:</b> The indicator $\mathbb{I}[\neg(\text{floor}_i \wedge \hat{y}_i &lt; y_i)]$ zeroes out regression error whenever a molecule is at the $-8.0$ detection floor and the network correctly predicts $\le -8.0$. The second term explicitly rewards ordering every pair $(i, j)$ in the minibatch with the right sign and margin—directly optimizing Spearman rank and conformational cliff accuracy!
+        <b>Reading the Loss Function:</b> Remember Worked Example 1 on the $-8.0$ detection floor? If a truly impermeable compound is recorded as $-8.0$ and the neural network predicts $-8.5$, the indicator $\mathbb{I}[\neg(\text{floor}_i \wedge \hat{y}_i &lt; y_i)]$ zeroes out the penalty—refusing to punish the model for being right! Meanwhile, the pairwise softplus term explicitly teaches the network to put every pair $(i, j)$ in the right rank order, directly boosting both Spearman $\rho$ and stereoisomer cliff accuracy.
       </div>
       <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> With zero physics anchor and zero 2D features, <code>Pure3D_GeoGNN_v2_SWA</code> hits <b>$mF = 0.482$</b>, <b>$NRz = 0.462$</b> ($+0.215$ over Claude <code>strict_qmgnn</code>), and <b>$76.4\%$ conformational cliffs</b> ($+32.6\%$ over <code>strict_qmgnn</code>).</div>
     </div>
@@ -1438,30 +1499,30 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
     <div class="method-card">
       <h4><span class="badge badge-ml">Pure 3D-ML Only</span> 2. Linear-Metric 3D Kernel SVR &amp; Pure 3D-ML Ensembles (<code>Pure3D_SVR_All</code>, <code>Pure3D_ML_Ensemble</code>, <code>Pure3D_ML_Rank</code>)</h4>
       <div class="intuition-box">
-        <b>In Plain English:</b> Support Vector Regression (SVR) with an RBF kernel measures smooth geometric similarity between molecules in 3D descriptor space (3D polar surface area, quantum electrostatic surface histograms, cross-sectional area $A_{\min,\perp}$, dipole moment, amphiphilic moment, and IMHB counts—357 strictly-3D features, zero 2D columns). Crucially, we scale features with a linear <code>RobustScaler</code> (median/IQR) rather than rank-warping so real physical kcal/mol energy distances stay intact.
+        <b>In Plain English:</b> Support Vector Regression (SVR) with an RBF kernel compares molecules by smooth geometric similarity across 357 strictly-3D conformer descriptors (3D polar surface area, quantum electrostatic surface histograms, minimum cross-sectional area $A_{\min,\perp}$ for squeezing between lipid tails, dipole moment, amphiphilic moment, and IMHB counts—zero 2D columns). Crucially, we scale inputs with a linear <code>RobustScaler</code> (median/IQR) rather than nonlinear quantile rank-warping so physical kcal/mol energy distances stay strictly proportional to $\log_{10} P_{\text{eff}}$.
       </div>
       <p>Alone, <code>Pure3D_SVR_All</code> ($C = 1.2, \epsilon = 0.15$) reaches $\rho = 0.565\text{–}0.570$, <b>$NRz = 0.532\text{–}0.543$</b>, and <b>$\text{RMSE} = 0.679\text{–}0.682$</b>. Blending <code>Pure3D_GeoGNN_v2_SWA</code> + <code>Pure3D_SVR_All</code> + monotonic 3D CatBoost (<code>Pure3D_ML_Ensemble</code> / <code>Pure3D_ML_Rank</code>) achieves <b>$\rho = 0.592$</b>, $mF = 0.511$, <b>$NRz = 0.535$</b>, $pAll = 0.355$, and <b>$\text{RMSE} = 0.664$</b>—beating Claude's <code>strict_qmgnn</code> by $+0.030$ All, $+0.288$ Non-Rz, and $-0.052$ RMSE with no physics anchor.</p>
     </div>
 
-    <h3 id="m-combo">2.4 Track 4 — 3D Physics + 3D-ML Combo Models (Best of Both Worlds)</h3>
+    <h3 id="m-combo">2.4 Track 4 — 3D Physics + 3D-ML Combo Models (Golden Mental Model #5: Best of Both Worlds)</h3>
     <div class="method-card">
       <h4><span class="badge badge-combo">3D Physics + 3D-ML</span> 1. Physics-Residual 3D Geometric GNN (<code>PhysRes_3D_GeoGNN_v2_SWA</code> → Production <code>tier2_3d_flagship</code>)</h4>
       <div class="intuition-box">
-        <b>In Plain English (Why Residual Learning Beats End-to-End ML):</b> Asking a neural network to learn electrostatics, bilayer partitioning, and hydrogen-bond desolvation from scratch on ~2,300 training macrocycles wastes capacity and invites scaffold memorization. Instead, we give the network our zero-fit <b>IMM1-GB PMF barrier</b> as a physically guaranteed starting point $\hat{y}_{\text{phys}}$ (calibrated with just 2 parameters—slope and intercept—strictly inside each training fold), and ask our SWA 3D Geometric GNN to predict <i>only the subtle residual error</i> physics missed (steric shape, non-additive polarization, dynamic flexibility), shrunk by $\gamma = 0.40$ so the neural net can refine physics without ever destabilizing out-of-distribution extrapolation!
+        <b>In Plain English (Why Physics-Residual Learning Beats End-to-End Deep Learning):</b> Asking a neural network to re-discover Maxwell's equations, Born desolvation, and 3-zone lipid bilayer thermodynamics from scratch using only ~2,300 training macrocycles is like asking an intern to reinvent organic chemistry from 20 lab notebooks—they will memorize the specific molecules in those notebooks and stumble on new scaffolds! Instead, we hand the model our zero-fit <b>IMM1-GB PMF barrier</b> as an unshakeable physical starting estimate $\hat{y}_{\text{phys}}$ (calibrated with just 2 parameters—slope and intercept—strictly inside each training fold), and ask our SWA 3D Geometric GNN to predict <i>only the subtle leftover error</i> that continuum physics missed (steric cross-section, non-additive polarization, dynamic flexibility), damped by shrinkage $\gamma = 0.40$ so the neural net refines physics without ever hallucinating wild out-of-distribution predictions!
       </div>
       <div class="eq-box">
         $$\hat{y}_i = \underbrace{\big(a_k \operatorname{clip}(z_{\text{PMF},i}^{(k)}, -3.5, 3.5) + b_k\big)}_{\hat{y}_{\text{phys}}^{(k)}(\mathbf{X}_i):\;\text{2-param IMM1-GB PMF anchor}} \;+\; \underbrace{0.40 \cdot f_{\theta}^{\text{3D-GeoGNN}}(\mathcal{G}_i^{\text{3D}})}_{\text{Shrunk 3D neural correction}}$$
       </div>
       <div class="translate-box">
-        <b>Why Winsorized OLS ($\operatorname{clip} \pm 3.5$) Mattered:</b> Earlier experiments using <code>HuberRegressor</code> suffered an unexpected slope blow-up on Fold 3 due to extreme tail barriers; clipping $z$-scores at $\pm 3.5$ before 2-parameter OLS stabilized every fold cleanly.
+        <b>Why Winsorized OLS ($\operatorname{clip} \pm 3.5$) Mattered:</b> Earlier experiments using <code>HuberRegressor</code> suffered an unexpected slope blow-up on Fold 3 caused by a handful of extreme barrier outliers; clipping $z$-scores at $\pm 3.5$ before 2-parameter OLS eliminated that instability completely.
       </div>
-      <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> As a <b>single production model</b> (now deployed as <code>tier2_3d_flagship</code>), <code>PhysRes_3D_GeoGNN_v2_SWA</code> decisively beats BOTH Claude's best zero-fit physics and best trained ML model across every single metric: <b>$\rho = 0.605$</b> ($p = 0.97$ vs HCT, $p = 0.87$ vs GNN), <b>$mF = 0.521$</b>, <b>$NRz = 0.462$</b>, <b>$pAll = 0.350$</b>, <b>$\text{RMSE} = 0.684$</b>, and <b>$74.2\%$ conformational cliffs</b>.</div>
+      <div class="takeaway-bar"><b>Result &amp; Takeaway:</b> As a <b>single production model</b> (now deployed as <code>MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")</code>), <code>PhysRes_3D_GeoGNN_v2_SWA</code> decisively beats BOTH Claude's best zero-fit physics and best trained ML model across every single metric: <b>$\rho = 0.605$</b> ($p = 0.97$ vs HCT, $p = 0.87$ vs GNN), <b>$mF = 0.521$</b>, <b>$NRz = 0.462$</b>, <b>$pAll = 0.350$</b>, <b>$\text{RMSE} = 0.684$</b>, and <b>$74.2\%$ conformational cliffs</b>.</div>
     </div>
 
     <div class="method-card">
       <h4><span class="badge badge-combo">3D Physics + 3D-ML</span> 2. Grand 3D Physics + 3D-ML Ensembles (<code>3D_Combo_Cal_RMSE</code>, <code>3D_Combo_Cal_Cliff</code>, <code>3D_Combo_Rank_All</code>)</h4>
       <div class="intuition-box">
-        <b>In Plain English:</b> Different 3D pillars excel at complementary aspects of membrane permeation: <code>IMM1-GB PMF</code> captures bilayer depth and lipophilic trapping, <code>HCT_asym1_kT40</code> resolves 91% of stereoisomer cliffs, <code>PhysRes_3D_GeoGNN_v2_SWA</code> captures local 3D geometric contacts, and <code>Pure3D_SVR_All</code> anchors smooth Non-Rz regression calibration. Combining all four with simple, fixed convex weights (zero test-set tuning) achieves our best overall performance across every metric.
+        <b>In Plain English:</b> Each of our four strictly-3D pillars shines on a complementary physical axis: <code>IMM1-GB PMF</code> captures bilayer depth and lipophilic trapping, <code>HCT_asym1_kT40</code> resolves 91% of stereoisomer cliffs, <code>PhysRes_3D_GeoGNN_v2_SWA</code> reads local 3D geometric neighborhoods, and <code>Pure3D_SVR_All</code> provides smooth Non-Rz regression calibration. Combining all four with simple, fixed convex weights (zero test-set weight tuning) yields our highest accuracy across the board.
       </div>
       <p><code>3D_Combo_Cal_RMSE</code> cuts RMSE to <b>$0.666$</b> ($\rho = 0.613, mF = 0.531$), <code>3D_Combo_Cal_Cliff</code> reaches <b>$\rho = 0.618$</b> with $75.3\%$ cliffs, and <code>3D_Combo_Rank_All</code> achieves our overall peak of <b>$\rho = 0.620$</b> ($mF = 0.532$, $pAll = 0.364$, $NRz = 0.468$, paired $\Delta\rho = +0.052, p = 0.99$ vs Claude HCT; $+0.057, p = 0.92$ vs Claude <code>strict_qmgnn</code>).</p>
     </div>
@@ -1551,7 +1612,13 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
     </div>
 
     <h2 id="sec6b">7. Medicinal Chemist's Actionable SAR &amp; Design Playbook</h2>
-    <p>Beyond returning a single predicted $\log P_{\text{eff}}$ number, <code>MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")</code> diagnoses <i>why</i> a candidate macrocycle is slow to cross a membrane and prints concrete optimization guidance. Use the table below during lead optimization to match each physical bottleneck to the right synthetic edit:</p>
+    <p>A permeability prediction is only truly useful in medicinal chemistry if it tells you <b>which atom to modify next</b>. Rather than outputting a black-box number, <code>MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")</code> computes the full 3-zone IMM1-GB PMF and per-atom Born exposures, automatically diagnosing which of our three physical failure modes is holding a series back—and recommending the right synthetic edit.</p>
+
+    <div class="fig-block static-fig">
+      <img src="media/manuscript_3d/fig6_medchem_sar_roadmap.png" alt="Figure 6: PaperBanana Medicinal Chemist's 3D Permeability Diagnostic & SAR Optimization Playbook"/>
+      <div class="fig-caption"><b>Figure 6 (PaperBanana SAR Decision Roadmap).</b> Visual triage guide for medicinal chemistry teams: run <code>tier2_3d_flagship</code> on a candidate macrocycle to classify it into one of three distinct physical failure modes (Polar Core Exclusion, Single-Donor HBD-H Bottleneck, or Lipophilic Membrane Trap) vs the Chameleonic Sweet Spot, and apply the matching synthetic strategy.</div>
+    </div>
+
     <table>
       <thead>
         <tr>
@@ -1590,13 +1657,36 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
       </tbody>
     </table>
 
+    <h3>Three Bench-Chemist Lead-Optimization Walkthroughs ("What Should I Synthesize Next?")</h3>
+
+    <div class="case-card danger">
+      <h4>Case Study A — "The Unshielded Polar Macrocycle" (<code>MC-2692</code>: TPSA = 186.3 Å², $y = -7.52$)</h4>
+      <p><b>Diagnosis:</b> <code>imm1gb_pmf_barrier_kcal = 23.38 kcal/mol</code>, <code>trap = 0.00</code>. Multiple hydroxyl/amide donors point straight outward in every low-energy ring conformation, creating an impassable electrostatic mountain at $z = 0$.<br/>
+      <b>What a naive rule misses:</b> Cutting total molecular weight alone will not fix permeability if the remaining polar groups stay unshielded—recall that <code>MC-0141</code> is <i>larger</i> (53 heavy atoms, TPSA = $241.8\text{ Å}^2$) yet crosses <b>$630\times$ faster</b> ($y = -4.72$) because its barrier drops to $11.13\text{ kcal/mol}$ via internal H-bonds!<br/>
+      <b>Prescription:</b> Inspect the per-atom $q_i^2/B_i$ list, eliminate or mask the 2 highest-cost exposed OH/NH groups (via selective O/N-methylation, ester/ether bioisostere, or introducing a 1,5-positioned carbonyl acceptor), and re-score with <code>tier2_3d_flagship</code> until <code>pmf_barrier_kT40 &lt; 12 kcal/mol</code>.</p>
+    </div>
+
+    <div class="case-card">
+      <h4>Case Study B — "The 32× Stereoisomer Cliff With Identical 2D TPSA" (<code>MC-3443</code> $y = -7.78$ vs <code>MC-3451</code> $y = -6.27$)</h4>
+      <p><b>Diagnosis:</b> Both cyclic peptides share the <i>exact same</i> 2D formula, 41 heavy atoms, and <code>TPSA = 148.7 Å²</code>. Every 2D descriptor gives an exact tie, and even Claude's trained <code>strict_qmgnn</code> predicts the wrong sign ($\Delta = -0.011$). Our zero-fit <code>HCT_asym1_kT40</code> flags a $+1.78\text{ kcal/mol}$ advantage for <code>MC-3451</code> and <code>IMM1-GB PMF</code> drops from $16.86 \to 15.68\text{ kcal/mol}$.<br/>
+      <b>What is happening physically:</b> Inverting ring stereochemistry in <code>MC-3451</code> rotates an amide backbone dihedral so an exposed NH turns inward toward an opposite-ring carbonyl, raising its Born radius $B_i$ and cutting its $q_i^2/B_i$ anchor cost.<br/>
+      <b>Prescription:</b> Before paying a synthetic penalty to strip out polar pharmacophores needed for target binding, run a virtual <b>D/L-stereocenter &amp; single N-methylation scan</b> using <code>HCT_asym1_kT40</code> ($91\%$ cliff accuracy!) to find the stereoisomer or single N-Me analog that flips the exposed NH inward.</p>
+    </div>
+
+    <div class="case-card warn">
+      <h4>Case Study C — "The Lipophilic Trap Paradox — When Cutting Polarity Makes Things WORSE!" (<code>MC-4998</code>: TPSA = 25.3 Å², $y = -7.23$)</h4>
+      <p><b>Diagnosis:</b> <code>imm1gb_amph_trap_kcal = 5.56 kcal/mol</code>, core energy $G(0) = \mathbf{-7.02\text{ kcal/mol}}$! A medicinal chemist looking only at low permeability ($y = -7.23$) might reflexively say, <i>"Let's make it even more lipophilic to push it into the membrane!"</i><br/>
+      <b>Why that backfires:</b> <code>MC-4998</code> already enters the membrane effortlessly—its problem is that it loves the greasy lipid tails <i>too much</i> and refuses to leave! Adding another methyl or phenyl group deepens $G(0)$ from $-7$ to $-9\text{ kcal/mol}$, trapping it even harder and wrecking solubility at the same time.<br/>
+      <b>Prescription:</b> Whenever <code>imm1gb_amph_trap_kcal &gt; 2.5 kcal/mol</code>, <b>stop removing polarity!</b> Instead trim excess lipophilic alkyl/aryl chains, lower cLogP, or swap a $\text{CH}_2$ for a shielded ether oxygen or pyridine nitrogen to lift $G_{\text{PMF}}(0)$ gently back toward $0\text{ to }+3\text{ kcal/mol}$ (like high-permeability <code>MC-3008</code>: $G(0) = +2.17$, $y = -4.77$!).</p>
+    </div>
+
     <h2 id="sec7">8. Production Code &amp; Reproducibility Map</h2>
     <ul>
       <li><b>Production 3D IMM1-GB PMF &amp; Asymmetric HCT Engine:</b> <code>openmm_dock/permeability/imm1_gb_physics.py</code> (<code>compute_imm1_gb_pmf_ensemble</code>, <code>compute_hct_born_radii</code>, <code>IMM1GBPhysicsResult</code>).</li>
       <li><b>Production Physics-Residual 3D Geometric GNN (<code>tier2_3d_flagship</code>):</b> <code>openmm_dock/permeability/geo_gnn_3d.py</code> (<code>build_conformer_3d_graph_features</code>, <code>PhysRes3DGeoGNNBundle</code>, <code>zero_fit_imm1_gb_log_peff</code>) integrated directly into <code>MacrocyclePermeabilityPredictor(tier="tier2_3d_flagship")</code>.</li>
       <li><b>Production OpenMM Torsion-Tempered Polar-Burial Metadynamics:</b> <code>openmm_dock/permeability/enhanced_sampling.py</code> (<code>build_hct_tempered_system</code>, <code>run_tt_wtmetad</code>, <code>EnhancedSamplingResult</code>).</li>
       <li><b>Unit &amp; Integration Tests:</b> <code>tests/test_permeability.py</code> (14/14 passed via <code>OMP_NUM_THREADS=1 .venv/bin/pytest -v tests/test_permeability.py</code>).</li>
-      <li><b>Companion Publications &amp; 3D Viewer:</b> <code>docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.md</code>, <code>docs/3D_CONFORMER_BILAYER_VIEWER.html</code>, and <code>docs/media/manuscript_3d/fig0_conceptual_primer.png</code> through <code>fig5_conformational_cliff_cases.png</code>.</li>
+      <li><b>Companion Publications &amp; 3D Viewer:</b> <code>docs/3D_MACROCYCLE_PERMEABILITY_MANUSCRIPT.md</code>, <code>docs/3D_CONFORMER_BILAYER_VIEWER.html</code>, and <code>docs/media/manuscript_3d/fig0_conceptual_primer.png</code> through <code>fig6_medchem_sar_roadmap.png</code>.</li>
     </ul>
 
     <h2 id="sec8">9. Cross-Disciplinary Glossary (Med Chem • Comp Chem • Machine Learning)</h2>
